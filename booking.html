@@ -70,8 +70,6 @@ textarea{min-height:85px;resize:vertical}
 .dp-notice{padding:12px 14px;background:#f0f5ef;border:1px solid #dce9dc;border-radius:9px;color:var(--green);font-size:11px;line-height:1.7;margin-top:9px}
 .dp-notice strong{display:block;font-size:13px;margin-bottom:3px}
 footer{background:var(--green);color:#d5e0d8;padding:28px 20px;text-align:center;font-size:11px}
-
-/* Upload bukti pembayaran */
 .upload-box{border:1.5px dashed #b9cbbd;border-radius:12px;padding:18px;background:#f8faf7}
 .upload-box input[type=file]{padding:12px;background:white;border:1px solid var(--border);cursor:pointer}
 .upload-preview{display:none;margin-top:14px}
@@ -79,6 +77,20 @@ footer{background:var(--green);color:#d5e0d8;padding:28px 20px;text-align:center
 .upload-file-info{font-size:11px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
 .remove-file{margin-top:10px;padding:8px 13px;border:1px solid #e7c7c4;border-radius:7px;background:#fff5f4;color:#a52b24;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .upload-hint{font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px}
+
+/* DETAIL METODE PEMBAYARAN */
+.method-detail{
+  display:none;padding:17px;background:#f5f8f4;
+  border:1px solid #dce9dc;border-radius:11px;margin-top:-5px;
+  margin-bottom:19px;font-size:12px;line-height:1.8;
+}
+.method-detail strong{color:var(--green)}
+.method-detail .detail-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+.method-detail .detail-value{font-size:15px;font-weight:700;color:var(--green);overflow-wrap:anywhere;margin-bottom:10px}
+.method-detail .detail-value:last-child{margin-bottom:0}
+.method-detail img{display:block;max-width:230px;width:100%;height:auto;margin:12px auto;border-radius:10px;border:1px solid var(--border);background:white}
+.method-detail a{color:var(--green2);font-weight:700;text-decoration:underline}
+.method-empty{padding:15px;background:#fff5f4;border:1px solid #f0d4d1;border-radius:10px;color:#a52b24;font-size:12px;line-height:1.7}
 @media(max-width:800px){.booking-layout{grid-template-columns:1fr}.summary{position:static}.container{margin-top:-25px}.panel{padding:21px}}
 @media(max-width:480px){nav{height:65px;padding:0 20px}.brand{font-size:22px}.grid-2{grid-template-columns:1fr;gap:0}.hero{padding:50px 18px 65px}}
 </style>
@@ -163,7 +175,7 @@ footer{background:var(--green);color:#d5e0d8;padding:28px 20px;text-align:center
 
 <section class="panel">
 <h2 class="section-title">Pembayaran</h2>
-<p class="section-desc">Pilih jenis pembayaran dan unggah bukti pembayaran.</p>
+<p class="section-desc">Pilih jenis pembayaran dan metode pembayaran yang tersedia.</p>
 
 <div class="field">
 <label for="jenisPembayaran">Jenis Pembayaran</label>
@@ -181,13 +193,16 @@ DP minimal sebesar 50% dari total tagihan.
 
 <div class="field">
 <label for="metodePembayaran">Metode Pembayaran</label>
-<select id="metodePembayaran" required>
-<option value="">Pilih metode pembayaran</option>
-<option value="TRANSFER BANK">Transfer Bank</option>
-<option value="QRIS">QRIS</option>
-<option value="E-WALLET">E-Wallet</option>
-<option value="TUNAI">Tunai</option>
+<select id="metodePembayaran" required disabled>
+<option value="">Memuat metode pembayaran...</option>
 </select>
+<div class="small-note" id="paymentMethodHint">Metode pembayaran akan ditampilkan berdasarkan pengaturan admin.</div>
+</div>
+
+<div id="paymentMethodDetail" class="method-detail"></div>
+
+<div id="paymentMethodEmpty" class="method-empty" style="display:none">
+Belum ada metode pembayaran aktif. Silakan hubungi admin Nalika Trip.
 </div>
 
 <div class="field">
@@ -201,7 +216,7 @@ DP minimal sebesar 50% dari total tagihan.
 <div class="upload-box">
 <input type="file" id="buktiPembayaran" accept="image/jpeg,image/png,image/webp" required>
 <div class="upload-hint">
-Pilih foto bukti transfer dari HP atau laptop.<br>
+Pilih foto bukti pembayaran dari HP atau laptop.<br>
 Format JPG, PNG, atau WebP. Maksimal ukuran file 5 MB.
 </div>
 <div class="upload-preview" id="uploadPreview">
@@ -250,6 +265,7 @@ const ALLOWED_TYPES = ["image/jpeg","image/png","image/webp"];
 let destinations = [];
 let trips = [];
 let mepos = [];
+let paymentMethods = [];
 let loadingData = false;
 let submitting = false;
 let selectedProofFile = null;
@@ -266,6 +282,8 @@ const paymentTypeSelect = document.getElementById("jenisPembayaran");
 const paymentMethodSelect = document.getElementById("metodePembayaran");
 const paymentAmountInput = document.getElementById("jumlahPembayaran");
 const paymentProofInput = document.getElementById("buktiPembayaran");
+const paymentMethodDetail = document.getElementById("paymentMethodDetail");
+const paymentMethodEmpty = document.getElementById("paymentMethodEmpty");
 
 function formatRupiah(value) {
   return new Intl.NumberFormat("id-ID", {
@@ -298,18 +316,35 @@ async function getAPI(action) {
   return result.data||[];
 }
 
+function normalisasiMetode(value) {
+  const method=String(value||"").trim().toUpperCase();
+  if(method==="TRANSFER"||method==="TRANSFER BANK") return "TRANSFER BANK";
+  if(method==="EWALLET"||method==="E-WALLET") return "E-WALLET";
+  if(method==="QRIS") return "QRIS";
+  if(method==="TUNAI") return "TUNAI";
+  return method;
+}
+
 async function initializeBooking() {
   loadingData=true;
   submitButton.disabled=true;
+
   try {
     const results=await Promise.all([
-      getAPI("destinations"),getAPI("trips"),getAPI("mepo")
+      getAPI("destinations"),
+      getAPI("trips"),
+      getAPI("mepo"),
+      getAPI("payment_methods")
     ]);
+
     destinations=results[0];
     trips=results[1];
     mepos=results[2];
+    paymentMethods=results[3];
+
     renderDestinations();
     renderMepos();
+    renderPaymentMethods();
 
     const requestedDestination=new URLSearchParams(location.search).get("destinasi");
     if(requestedDestination&&destinations.some(d=>d.id_destinasi===requestedDestination)){
@@ -324,6 +359,10 @@ async function initializeBooking() {
   } catch(error) {
     showStatus("Gagal memuat data: "+error.message,"error");
     destinationSelect.innerHTML='<option value="">Data tidak tersedia</option>';
+    paymentMethodSelect.innerHTML='<option value="">Metode pembayaran tidak tersedia</option>';
+    paymentMethodSelect.disabled=true;
+    paymentMethodEmpty.style.display="block";
+    paymentMethodEmpty.textContent="Gagal mengambil metode pembayaran. Silakan muat ulang halaman atau hubungi admin.";
   } finally {
     loadingData=false;
     validateForm();
@@ -351,6 +390,125 @@ function renderMepos() {
     mepoSelect.appendChild(option);
   });
   mepoSelect.disabled=mepos.length===0;
+}
+
+function renderPaymentMethods() {
+  paymentMethodSelect.innerHTML='<option value="">Pilih metode pembayaran</option>';
+
+  const activeMethods=paymentMethods.filter(item=>
+    String(item.status||"AKTIF").trim().toUpperCase()==="AKTIF" &&
+    item.id_metode &&
+    normalisasiMetode(item.metode)
+  );
+
+  paymentMethods=activeMethods;
+
+  if(!activeMethods.length) {
+    paymentMethodSelect.disabled=true;
+    paymentMethodEmpty.style.display="block";
+    paymentMethodDetail.style.display="none";
+    document.getElementById("paymentMethodHint").textContent="Belum ada metode pembayaran aktif.";
+    return;
+  }
+
+  activeMethods.forEach(item=>{
+    const option=document.createElement("option");
+    option.value=item.id_metode;
+    option.textContent=item.label||(
+      normalisasiMetode(item.metode)==="TRANSFER BANK"?"Transfer Bank":
+      normalisasiMetode(item.metode)==="E-WALLET"?"E-Wallet":
+      normalisasiMetode(item.metode)
+    );
+    paymentMethodSelect.appendChild(option);
+  });
+
+  paymentMethodSelect.disabled=false;
+  paymentMethodEmpty.style.display="none";
+  document.getElementById("paymentMethodHint").textContent=
+    "Pilih salah satu metode pembayaran yang tersedia.";
+}
+
+function getSelectedPaymentMethod() {
+  return paymentMethods.find(item=>
+    String(item.id_metode)===String(paymentMethodSelect.value)
+  )||null;
+}
+
+function renderPaymentMethodDetail() {
+  const method=getSelectedPaymentMethod();
+
+  paymentMethodDetail.innerHTML="";
+  paymentMethodDetail.style.display="none";
+
+  if(!method) {
+    validateForm();
+    return;
+  }
+
+  const type=normalisasiMetode(method.metode);
+  let html="";
+
+  if(type==="TRANSFER BANK") {
+    html=`
+      <div class="detail-label">Pembayaran melalui transfer bank</div>
+      ${method.nama_bank?`
+        <div class="detail-label">Nama Bank</div>
+        <div class="detail-value">${escapeHTML(method.nama_bank)}</div>`:""}
+      ${method.nomor_rekening?`
+        <div class="detail-label">Nomor Rekening</div>
+        <div class="detail-value">${escapeHTML(method.nomor_rekening)}</div>`:""}
+      ${method.atas_nama?`
+        <div class="detail-label">Atas Nama</div>
+        <div class="detail-value">${escapeHTML(method.atas_nama)}</div>`:""}
+      <div>Silakan transfer sesuai nominal pembayaran yang tertera.</div>
+    `;
+  } else if(type==="E-WALLET") {
+    html=`
+      <div class="detail-label">Pembayaran melalui e-wallet</div>
+      ${method.nama_bank?`
+        <div class="detail-label">Penyedia</div>
+        <div class="detail-value">${escapeHTML(method.nama_bank)}</div>`:""}
+      ${method.nomor_ewallet?`
+        <div class="detail-label">Nomor E-Wallet</div>
+        <div class="detail-value">${escapeHTML(method.nomor_ewallet)}</div>`:""}
+      ${method.atas_nama?`
+        <div class="detail-label">Atas Nama</div>
+        <div class="detail-value">${escapeHTML(method.atas_nama)}</div>`:""}
+      <div>Silakan kirim pembayaran sesuai nominal yang tertera.</div>
+    `;
+  } else if(type==="QRIS") {
+    const qrisUrl=String(method.link_qris||"").trim();
+    const safeUrl=/^https:\/\/\S+$/i.test(qrisUrl)?qrisUrl:"";
+
+    html=`
+      <div class="detail-label">Pembayaran menggunakan QRIS</div>
+      ${safeUrl?`
+        <img src="${escapeHTML(safeUrl)}" alt="QRIS Nalika Trip"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <div class="small-note" style="display:none;text-align:center">
+          Gambar QRIS tidak dapat ditampilkan. Gunakan tautan QRIS berikut.
+        </div>
+        <div style="text-align:center">
+          <a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener">Buka gambar QRIS</a>
+        </div>
+      `:`
+        <div class="method-empty">Tautan gambar QRIS belum tersedia. Silakan hubungi admin.</div>
+      `}
+      <div style="margin-top:12px">Scan QRIS dan pastikan nominal pembayaran sudah sesuai.</div>
+    `;
+  } else if(type==="TUNAI") {
+    html=`
+      <div class="detail-label">Pembayaran tunai</div>
+      <div class="detail-value">Pembayaran langsung kepada admin</div>
+      <div>Silakan koordinasikan pembayaran tunai dengan admin Nalika Trip. Simpan bukti atau tanda terima pembayaran untuk diunggah pada formulir ini.</div>
+    `;
+  } else {
+    html='<div>Silakan ikuti instruksi pembayaran dari admin Nalika Trip.</div>';
+  }
+
+  paymentMethodDetail.innerHTML=html;
+  paymentMethodDetail.style.display="block";
+  validateForm();
 }
 
 function normalisasiSkema(value) {
@@ -467,7 +625,6 @@ function calculateTotal() {
   return {price,count,mepoCost,total:price*count+mepoCost};
 }
 
-/* PEMBAYARAN DAN MINIMUM DP 50% */
 function getMinimumDP(total) {
   return Math.ceil(total*0.5);
 }
@@ -503,7 +660,7 @@ function updatePaymentAmountInfo(total) {
     paymentAmountInput.readOnly=false;
     paymentAmountInput.setCustomValidity("");
     if(Number(paymentAmountInput.value)>total) paymentAmountInput.value=total||"";
-    info.textContent="Masukkan nominal cicilan. Nominal tidak boleh melebihi sisa tagihan awal.";
+    info.textContent="Masukkan nominal cicilan. Nominal tidak boleh melebihi total tagihan.";
   }
 }
 
@@ -528,7 +685,6 @@ function updateSummary() {
   document.getElementById("sumRemaining").textContent=formatRupiah(remaining);
 }
 
-/* VALIDASI FOTO */
 function validateProofFile(file) {
   if(!file) return "Foto bukti pembayaran wajib diunggah.";
   if(!ALLOWED_TYPES.includes(file.type)) return "Format foto harus JPG, PNG, atau WebP.";
@@ -587,7 +743,6 @@ document.getElementById("removeFileButton").addEventListener("click",()=>{
   clearProofFile();
 });
 
-/* UBAH FOTO MENJADI BASE64 */
 function fileToBase64(file) {
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
@@ -607,7 +762,6 @@ function fileToBase64(file) {
   });
 }
 
-/* VALIDASI FORM */
 function validateForm() {
   if(submitting){
     submitButton.disabled=true;
@@ -616,6 +770,7 @@ function validateForm() {
 
   const trip=getSelectedTrip();
   const mepo=getSelectedMepo();
+  const method=getSelectedPaymentMethod();
   const calculation=calculateTotal();
   const count=Number(quantityInput.value);
   const min=trip?Number(trip.minimum)||1:1;
@@ -626,7 +781,6 @@ function validateForm() {
 
   const payment=Number(paymentAmountInput.value);
   const paymentType=paymentTypeSelect.value;
-  const paymentMethod=paymentMethodSelect.value;
   const minimumDP=getMinimumDP(calculation.total);
   const validDP=paymentType!=="DP"||payment>=minimumDP;
 
@@ -637,19 +791,18 @@ function validateForm() {
   const participantNames=Array.from(document.querySelectorAll(".participant-name"));
   const proofError=validateProofFile(selectedProofFile);
 
-  const valid=!loadingData&&!!trip&&!!mepo&&
+  const valid=!loadingData&&!!trip&&!!mepo&&!!method&&
     count>=min&&count<=max&&calculation.total>0&&
     document.getElementById("namaKetua").value.trim()!==""&&
     document.getElementById("noWa").value.trim()!==""&&
     participantNames.length===count&&
     participantNames.every(input=>input.value.trim()!=="")&&
-    !!paymentType&&!!paymentMethod&&validPaymentAmount&&
+    !!paymentType&&validPaymentAmount&&
     !proofError;
 
   submitButton.disabled=!valid;
 }
 
-/* EVENT LISTENERS */
 destinationSelect.addEventListener("change",updateTrips);
 
 tripSelect.addEventListener("change",()=>{
@@ -689,7 +842,11 @@ paymentAmountInput.addEventListener("input",()=>{
   validateForm();
 });
 
-paymentMethodSelect.addEventListener("change",validateForm);
+paymentMethodSelect.addEventListener("change",()=>{
+  renderPaymentMethodDetail();
+  validateForm();
+});
+
 document.getElementById("namaKetua").addEventListener("input",validateForm);
 document.getElementById("noWa").addEventListener("input",validateForm);
 participantContainer.addEventListener("input",validateForm);
@@ -703,10 +860,16 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
 
   const trip=getSelectedTrip();
   const mepo=getSelectedMepo();
+  const method=getSelectedPaymentMethod();
   const calculation=calculateTotal();
 
   if(!trip||!mepo){
     showStatus("Silakan pilih jadwal dan MEPO terlebih dahulu.","error");
+    return;
+  }
+
+  if(!method){
+    showStatus("Silakan pilih metode pembayaran yang masih aktif.","error");
     return;
   }
 
@@ -766,7 +929,8 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
       catatan:document.getElementById("catatan").value.trim(),
       peserta:peserta,
       jenis_pembayaran:jenisPembayaran,
-      metode_pembayaran:paymentMethodSelect.value,
+      id_metode:method.id_metode,
+      metode_pembayaran:normalisasiMetode(method.metode),
       jumlah_pembayaran:jumlahPembayaran,
       bukti_file:{
         base64:base64,
@@ -813,6 +977,7 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
     paymentTypeSelect.value="DP";
     paymentMethodSelect.value="";
     paymentAmountInput.value="";
+    renderPaymentMethodDetail();
 
     updateSummary();
 
