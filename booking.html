@@ -137,7 +137,7 @@ footer{background:var(--green);color:#d5e0d8;padding:28px 20px;text-align:center
 
 <section class="panel">
 <h2 class="section-title">Data Ketua Rombongan</h2>
-<p class="section-desc">Isi informasi orang yang bertanggung jawab atas booking.</p>
+<p class="section-desc">Kontak utama untuk konfirmasi booking. Ketua rombongan tidak otomatis dihitung sebagai peserta perjalanan.</p>
 
 <div class="field">
 <label for="namaKetua">Nama Lengkap</label>
@@ -163,7 +163,7 @@ footer{background:var(--green);color:#d5e0d8;padding:28px 20px;text-align:center
 
 <section class="panel">
 <h2 class="section-title">Data Peserta</h2>
-<p class="section-desc">Masukkan nama setiap peserta yang akan mengikuti trip.</p>
+<p class="section-desc">Isi sesuai jumlah peserta yang dipesan. Jika ketua rombongan ikut perjalanan, masukkan namanya sebagai Peserta 1.</p>
 <div id="participantContainer"></div>
 </section>
 
@@ -976,21 +976,21 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
       "success"
     );
 
+    /* RESET FORM SETELAH CHECKOUT BERHASIL */
     this.reset();
     clearProofFile();
 
     destinationSelect.value="";
-    tripSelect.innerHTML='<option value="">Pilih destinasi terlebih dahulu</option>';
-    tripSelect.disabled=true;
     mepoSelect.value="";
-    quantityInput.value=1;
-    quantityInput.disabled=true;
-    participantContainer.innerHTML="";
     paymentTypeSelect.value="DP";
     paymentMethodSelect.value="";
     paymentAmountInput.value="";
-    renderPaymentMethodDetail();
 
+    /* Perbarui jadwal, kuota, jumlah peserta, dan ringkasan */
+    updateTrips();
+
+    /* Pertahankan daftar metode pembayaran yang sudah dimuat */
+    renderPaymentMethodDetail();
     updateSummary();
 
     document.getElementById("kuotaInfo").textContent=
