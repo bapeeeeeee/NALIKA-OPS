@@ -1,93 +1,185 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nalika Trip Ops</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123d2b">
+  <meta name="description" content="Nalika Trip - Temukan pengalaman perjalanan alam dan petualangan yang berkesan.">
+  <title>Nalika Trip | Explore More, Experience More</title>
+
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <main class="app-shell">
-    <header class="app-header">
-      <div class="brand-eyebrow">Nalika Trip • Field Console</div>
-      <h1>Input Booking &amp; Rekap</h1>
-      <p class="brand-subtitle">Kirim langsung ke tab DATABASE Google Sheets NALIKA.</p>
-    </header>
 
-    <form id="bookingForm" novalidate>
-      <label>
-        Tanggal
-        <input type="date" name="tanggal" required />
-      </label>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">N</span>
+      <span>NALIKA<span class="brand-light">TRIP</span></span>
+    </a>
 
-      <label>
-        Nama Peserta
-        <input type="text" name="nama_peserta" placeholder="Contoh: Raka Pratama" required />
-      </label>
+    <nav class="nav-menu">
+      <a href="index.html" class="active">Beranda</a>
+      <a href="destinasi.html">Destinasi</a>
+      <a href="tentang.html">Tentang Kami</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
 
-      <label>
-        No WA
-        <input type="tel" name="no_wa" placeholder="08xxxxxxxxxx" />
-      </label>
+    <a href="booking.html" class="nav-button">Booking Trip ↗</a>
+  </header>
 
-      <label>
-        Destinasi
-        <select name="destinasi" id="destinasi" required></select>
-      </label>
+  <main>
 
-      <label>
-        Tipe Trip
-        <select name="tipe_trip" id="tipe_trip" required></select>
-      </label>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-overlay"></div>
 
-      <label>
-        Mepo
-        <select name="mepo" id="mepo" required></select>
-      </label>
+      <div class="hero-content">
+        <span class="eyebrow">YOUR JOURNEY STARTS HERE</span>
 
-      <label>
-        Nominal Masuk
-        <input type="number" name="nominal_masuk" value="0" min="0" step="1000" />
-      </label>
+        <h1>
+          Explore More,<br>
+          <span>Experience More.</span>
+        </h1>
 
-      <label>
-        Bukti Pembayaran
-        <input type="text" name="bukti_pembayaran" placeholder="Link bukti / catatan transfer" />
-      </label>
+        <p>
+          Temukan keindahan alam, perjalanan seru,
+          dan pengalaman baru bersama Nalika Trip.
+        </p>
 
-      <div class="price-preview">
-        <span>Estimasi Harga</span>
-        <strong id="hargaPreview">Rp 0</strong>
+        <div class="hero-actions">
+          <a href="destinasi.html" class="button-primary">
+            Jelajahi Destinasi ↗
+          </a>
+          <a href="booking.html" class="button-outline">
+            Pesan Perjalanan
+          </a>
+        </div>
       </div>
 
-      <button type="submit">Kirim ke DATABASE</button>
-      <p id="statusMsg" role="status" aria-live="polite"></p>
-    </form>
-
-    <section class="kpi-grid" aria-label="Ringkasan Operasional">
-      <div class="kpi-card">
-        <div class="kpi-label">Total Peserta</div>
-        <div class="kpi-value" id="kpiPeserta">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Uang Masuk</div>
-        <div class="kpi-value" id="kpiMasuk">Rp 0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Sisa Tagihan</div>
-        <div class="kpi-value" id="kpiSisa">Rp 0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Guide / Mobil</div>
-        <div class="kpi-value" id="kpiArmada">0 / 0</div>
+      <div class="hero-bottom">
+        <span>DISCOVER THE BEAUTY OF INDONESIA</span>
+        <span>01 — EXPLORE</span>
       </div>
     </section>
+
+    <!-- INTRO -->
+    <section class="intro section-padding">
+      <div class="section-label">ABOUT NALIKA TRIP</div>
+
+      <div class="intro-grid">
+        <h2>
+          Bukan sekadar perjalanan,
+          tetapi cerita yang
+          <span>layak dikenang.</span>
+        </h2>
+
+        <div class="intro-description">
+          <p>
+            Nalika Trip hadir untuk menemani perjalananmu
+            menjelajahi keindahan alam dan menciptakan
+            pengalaman berharga bersama orang-orang terdekat.
+          </p>
+
+          <a href="tentang.html" class="text-link">
+            Kenali Nalika Trip ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DESTINATIONS -->
+    <section class="destinations section-padding">
+      <div class="section-heading">
+        <div>
+          <div class="section-label">FIND YOUR NEXT ADVENTURE</div>
+          <h2>Destinasi Pilihan</h2>
+        </div>
+
+        <a href="destinasi.html" class="text-link">
+          Lihat Semua ↗
+        </a>
+      </div>
+
+      <div class="destination-grid">
+
+        <article class="destination-card">
+          <div class="destination-image kawah-ratu">
+            <span class="destination-tag">ADVENTURE</span>
+          </div>
+
+          <div class="destination-info">
+            <div>
+              <h3>Kawah Ratu</h3>
+              <p>Gunung Salak, Bogor</p>
+            </div>
+            <a href="destinasi.html" aria-label="Lihat Kawah Ratu">↗</a>
+          </div>
+        </article>
+
+        <article class="destination-card">
+          <div class="destination-image papandayan">
+            <span class="destination-tag">NATURE</span>
+          </div>
+
+          <div class="destination-info">
+            <div>
+              <h3>Gunung Papandayan</h3>
+              <p>Garut, Jawa Barat</p>
+            </div>
+            <a href="destinasi.html" aria-label="Lihat Papandayan">↗</a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="booking-cta section-padding">
+      <div>
+        <div class="section-label">LET'S MAKE A MEMORY</div>
+        <h2>Petualangan berikutnya<br>dimulai dari sini.</h2>
+        <p>Pilih destinasi favoritmu dan rencanakan perjalanan bersama kami.</p>
+        <a href="booking.html" class="button-primary">
+          Mulai Booking ↗
+        </a>
+      </div>
+    </section>
+
   </main>
 
-  <script src="database.js"></script>
-  <script src="script.js"></script>
+  <!-- FOOTER -->
+  <footer id="kontak" class="footer">
+    <div class="footer-main">
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark">N</span>
+          <span>NALIKA<span class="brand-light">TRIP</span></span>
+        </a>
+        <p>Explore More, Experience More.</p>
+      </div>
+
+      <div>
+        <h4>Jelajahi</h4>
+        <a href="destinasi.html">Destinasi</a>
+        <a href="booking.html">Booking Trip</a>
+        <a href="cek-reservasi.html">Cek Reservasi</a>
+      </div>
+
+      <div>
+        <h4>Informasi</h4>
+        <a href="tentang.html">Tentang Kami</a>
+        <a href="#kontak">Hubungi Kami</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Nalika Trip. All Rights Reserved.</span>
+      <span>Made for the love of adventure.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
 </body>
 </html>
