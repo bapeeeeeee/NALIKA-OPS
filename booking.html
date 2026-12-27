@@ -357,6 +357,28 @@
       color: var(--green);
     }
 
+    .dp-notice {
+      padding: 12px 14px;
+      background: #f0f5ef;
+      border: 1px solid #dce9dc;
+      border-radius: 9px;
+      color: var(--green);
+      font-size: 11px;
+      line-height: 1.7;
+      margin-top: 9px;
+    }
+
+    .dp-notice strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .payment-warning {
+      color: #a52b24;
+      font-weight: 700;
+    }
+
     footer {
       background: var(--green);
       color: #d5e0d8;
@@ -515,6 +537,12 @@
               <option value="CICILAN">Cicilan</option>
               <option value="PELUNASAN">Pelunasan</option>
             </select>
+
+            <div class="dp-notice" id="dpNotice">
+              <strong>Ketentuan DP Nalika Trip</strong>
+              DP minimal sebesar 50% dari total tagihan.
+              <div id="minimumDPText">Minimal DP: Rp0</div>
+            </div>
           </div>
 
           <div class="field">
@@ -936,30 +964,75 @@ function calculateTotal() {
   };
 }
 
+/*******************************************************
+ * PEMBAYARAN DAN MINIMUM DP 50%
+ *******************************************************/
+
+function getMinimumDP(total) {
+  return Math.ceil(total * 0.5);
+}
+
 function updatePaymentAmountInfo(total) {
   const type = paymentTypeSelect.value;
   const info = document.getElementById("paymentAmountInfo");
+  const dpNotice = document.getElementById("dpNotice");
+  const minimumDPText = document.getElementById("minimumDPText");
+
+  const minimumDP = getMinimumDP(total);
 
   paymentAmountInput.max = total || "";
 
-  if (type === "PELUNASAN") {
+  dpNotice.style.display = total > 0 ? "block" : "none";
+
+  minimumDPText.textContent =
+    "Minimal DP: " + formatRupiah(minimumDP);
+
+  if (type === "DP") {
+    paymentAmountInput.min = minimumDP || 1;
+    paymentAmountInput.readOnly = false;
+
+    if (
+      paymentAmountInput.value &&
+      Number(paymentAmountInput.value) > 0 &&
+      Number(paymentAmountInput.value) < minimumDP
+    ) {
+      paymentAmountInput.setCustomValidity(
+        "DP minimal 50% dari total tagihan."
+      );
+    } else {
+      paymentAmountInput.setCustomValidity("");
+    }
+
+    info.innerHTML =
+      "DP minimal <strong>" + formatRupiah(minimumDP) +
+      "</strong> (50% dari total tagihan). Sisa pembayaran dapat dilunasi kemudian.";
+
+  } else if (type === "PELUNASAN") {
+    paymentAmountInput.min = total || 1;
     paymentAmountInput.value = total > 0 ? total : "";
     paymentAmountInput.readOnly = true;
+    paymentAmountInput.setCustomValidity("");
+
     info.textContent =
       "Nominal pelunasan mengikuti seluruh total tagihan.";
+
   } else {
+    paymentAmountInput.min = 1;
     paymentAmountInput.readOnly = false;
+    paymentAmountInput.setCustomValidity("");
 
     if (Number(paymentAmountInput.value) > total) {
       paymentAmountInput.value = total || "";
     }
 
     info.textContent =
-      type === "DP"
-        ? "Masukkan nominal uang muka. Sisa tagihan dapat dibayarkan kemudian."
-        : "Masukkan nominal cicilan yang akan dibayarkan saat ini.";
+      "Masukkan nominal cicilan. Nominal tidak boleh melebihi sisa tagihan awal.";
   }
 }
+
+/*******************************************************
+ * RINGKASAN BOOKING
+ *******************************************************/
 
 function updateSummary() {
   const trip = getSelectedTrip();
@@ -1002,6 +1075,10 @@ function updateSummary() {
     formatRupiah(remaining);
 }
 
+/*******************************************************
+ * VALIDASI FORM
+ *******************************************************/
+
 function validateForm() {
   if (submitting) {
     submitButton.disabled = true;
@@ -1027,10 +1104,17 @@ function validateForm() {
   const paymentMethod = paymentMethodSelect.value;
   const proof = paymentProofInput.value.trim();
 
+  const minimumDP = getMinimumDP(calculation.total);
+
+  const validDP =
+    paymentType !== "DP" ||
+    payment >= minimumDP;
+
   const validPaymentAmount =
     Number.isFinite(payment) &&
     payment > 0 &&
     payment <= calculation.total &&
+    validDP &&
     (
       paymentType !== "PELUNASAN" ||
       payment === calculation.total
@@ -1059,6 +1143,10 @@ function validateForm() {
 
   submitButton.disabled = !valid;
 }
+
+/*******************************************************
+ * EVENT LISTENERS
+ *******************************************************/
 
 destinationSelect.addEventListener("change", updateTrips);
 
@@ -1099,6 +1187,7 @@ paymentTypeSelect.addEventListener("change", () => {
 });
 
 paymentAmountInput.addEventListener("input", () => {
+  paymentAmountInput.setCustomValidity("");
   updateSummary();
   validateForm();
 });
@@ -1114,6 +1203,10 @@ document.getElementById("noWa")
 
 participantContainer.addEventListener("input", validateForm);
 participantContainer.addEventListener("change", validateForm);
+
+/*******************************************************
+ * SUBMIT CHECKOUT
+ *******************************************************/
 
 document.getElementById("bookingForm")
   .addEventListener("submit", async function(event) {
@@ -1156,6 +1249,9 @@ document.getElementById("bookingForm")
     const jumlahPembayaran =
       Number(paymentAmountInput.value);
 
+    const jenisPembayaran = paymentTypeSelect.value;
+    const minimumDP = getMinimumDP(calculation.total);
+
     if (
       !jumlahPembayaran ||
       jumlahPembayaran <= 0 ||
@@ -1168,8 +1264,22 @@ document.getElementById("bookingForm")
       return;
     }
 
+    // VALIDASI DP MINIMAL 50%
     if (
-      paymentTypeSelect.value === "PELUNASAN" &&
+      jenisPembayaran === "DP" &&
+      jumlahPembayaran < minimumDP
+    ) {
+      showStatus(
+        "DP minimal 50% dari total tagihan. Minimal pembayaran adalah " +
+        formatRupiah(minimumDP) + ".",
+        "error"
+      );
+      paymentAmountInput.focus();
+      return;
+    }
+
+    if (
+      jenisPembayaran === "PELUNASAN" &&
       jumlahPembayaran !== calculation.total
     ) {
       showStatus(
@@ -1208,7 +1318,7 @@ document.getElementById("bookingForm")
 
       peserta: peserta,
 
-      jenis_pembayaran: paymentTypeSelect.value,
+      jenis_pembayaran: jenisPembayaran,
 
       metode_pembayaran: paymentMethodSelect.value,
 
