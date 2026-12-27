@@ -1,1 +1,263 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123d2b">
+  <meta name="description" content="Jelajahi pilihan destinasi perjalanan Nalika Trip.">
+  <title>Destinasi | Nalika Trip</title>
+
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <style>
+    .destination-hero {
+      padding: 85px 10%;
+      background: #edf2eb;
+      text-align: center;
+    }
+
+    .destination-hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(38px, 5vw, 58px);
+      color: #103624;
+      margin: 15px 0;
+    }
+
+    .destination-hero p {
+      max-width: 550px;
+      margin: auto;
+      color: #778078;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .destination-list {
+      padding: 75px 10%;
+    }
+
+    .destination-list-heading {
+      margin-bottom: 35px;
+    }
+
+    .destination-list-heading h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 34px;
+      font-weight: 500;
+      color: #103624;
+      margin-top: 10px;
+    }
+
+    .destination-detail {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid #e5e9e2;
+    }
+
+    .destination-detail p {
+      color: #778078;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .destination-detail h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 23px;
+      font-weight: 500;
+      color: #174b35;
+    }
+
+    .destination-detail .button-primary {
+      white-space: nowrap;
+    }
+
+    .destination-note {
+      margin-top: 35px;
+      padding: 22px;
+      background: #f8f8f2;
+      border-left: 3px solid #174b35;
+      color: #69746a;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    @media(max-width:600px) {
+      .destination-hero {
+        padding: 65px 7%;
+      }
+
+      .destination-list {
+        padding: 60px 7%;
+      }
+
+      .destination-detail {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">N</span>
+      <span>NALIKA<span class="brand-light">TRIP</span></span>
+    </a>
+
+    <nav class="nav-menu">
+      <a href="index.html">Beranda</a>
+      <a href="destinasi.html" class="active">Destinasi</a>
+      <a href="tentang.html">Tentang Kami</a>
+      <a href="index.html#kontak">Kontak</a>
+    </nav>
+
+    <a href="booking.html" class="nav-button">Booking Trip ↗</a>
+  </header>
+
+  <main>
+
+    <!-- HEADER -->
+    <section class="destination-hero">
+      <div class="section-label">DISCOVER YOUR DESTINATION</div>
+
+      <h1>Temukan Perjalananmu</h1>
+
+      <p>
+        Dari keindahan pegunungan hingga petualangan alam,
+        pilih destinasi yang ingin kamu jelajahi bersama Nalika Trip.
+      </p>
+    </section>
+
+    <!-- DESTINATION LIST -->
+    <section class="destination-list">
+
+      <div class="destination-list-heading">
+        <div class="section-label">OUR DESTINATIONS</div>
+        <h2>Jelajahi Pilihan Kami</h2>
+      </div>
+
+      <div class="destination-grid">
+
+        <!-- KAWAH RATU -->
+        <article class="destination-card">
+
+          <div class="destination-image kawah-ratu">
+            <span class="destination-tag">ADVENTURE</span>
+          </div>
+
+          <div class="destination-info">
+            <div>
+              <h3>Kawah Ratu</h3>
+              <p>Gunung Salak, Bogor</p>
+            </div>
+            <span>↗</span>
+          </div>
+
+          <p style="font-size:13px;color:#778078;line-height:1.8;padding-bottom:18px;">
+            Nikmati petualangan menyusuri jalur alam,
+            hutan hijau, dan panorama kawah yang memukau.
+          </p>
+
+          <a href="booking.html?destinasi=KR001" class="button-primary">
+            Lihat Pilihan Trip ↗
+          </a>
+
+        </article>
+
+        <!-- PAPANDAYAN -->
+        <article class="destination-card">
+
+          <div class="destination-image papandayan">
+            <span class="destination-tag">NATURE</span>
+          </div>
+
+          <div class="destination-info">
+            <div>
+              <h3>Gunung Papandayan</h3>
+              <p>Garut, Jawa Barat</p>
+            </div>
+            <span>↗</span>
+          </div>
+
+          <p style="font-size:13px;color:#778078;line-height:1.8;padding-bottom:18px;">
+            Jelajahi pesona alam pegunungan,
+            kawah vulkanik, dan hamparan edelweiss.
+          </p>
+
+          <a href="booking.html?destinasi=PPD001" class="button-primary">
+            Lihat Pilihan Trip ↗
+          </a>
+
+        </article>
+
+      </div>
+
+      <div class="destination-note">
+        <strong>Informasi perjalanan</strong><br>
+        Jadwal, ketersediaan kuota, harga, dan pilihan MEPO
+        akan ditampilkan berdasarkan data terbaru dari Nalika Trip.
+      </div>
+
+    </section>
+
+    <!-- CTA -->
+    <section class="booking-cta section-padding">
+      <div>
+        <div class="section-label">YOUR NEXT ADVENTURE</div>
+
+        <h2>Sudah menemukan<br>destinasi favoritmu?</h2>
+
+        <p>Yuk, rencanakan perjalananmu bersama Nalika Trip.</p>
+
+        <a href="booking.html" class="button-primary">
+          Booking Sekarang ↗
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="kontak" class="footer">
+    <div class="footer-main">
+
+      <div>
+        <a href="index.html" class="brand footer-brand">
+          <span class="brand-mark">N</span>
+          <span>NALIKA<span class="brand-light">TRIP</span></span>
+        </a>
+        <p>Explore More, Experience More.</p>
+      </div>
+
+      <div>
+        <h4>Jelajahi</h4>
+        <a href="destinasi.html">Destinasi</a>
+        <a href="booking.html">Booking Trip</a>
+        <a href="cek-reservasi.html">Cek Reservasi</a>
+      </div>
+
+      <div>
+        <h4>Informasi</h4>
+        <a href="tentang.html">Tentang Kami</a>
+        <a href="index.html#kontak">Hubungi Kami</a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 Nalika Trip. All Rights Reserved.</span>
+      <span>Made for the love of adventure.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+
+</body>
+</html>
+
