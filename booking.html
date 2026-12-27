@@ -136,34 +136,8 @@ footer{background:var(--green);color:#d5e0d8;padding:28px 20px;text-align:center
 </section>
 
 <section class="panel">
-<h2 class="section-title">Data Ketua Rombongan</h2>
-<p class="section-desc">Kontak utama untuk konfirmasi booking. Ketua rombongan tidak otomatis dihitung sebagai peserta perjalanan.</p>
-
-<div class="field">
-<label for="namaKetua">Nama Lengkap</label>
-<input type="text" id="namaKetua" placeholder="Nama ketua rombongan" required>
-</div>
-
-<div class="grid-2">
-<div class="field">
-<label for="noWa">Nomor WhatsApp</label>
-<input type="tel" id="noWa" placeholder="08xxxxxxxxxx" required>
-</div>
-<div class="field">
-<label for="email">Email (Opsional)</label>
-<input type="email" id="email" placeholder="email@example.com">
-</div>
-</div>
-
-<div class="field">
-<label for="catatan">Catatan Tambahan</label>
-<textarea id="catatan" placeholder="Permintaan atau informasi tambahan (opsional)"></textarea>
-</div>
-</section>
-
-<section class="panel">
 <h2 class="section-title">Data Peserta</h2>
-<p class="section-desc">Isi sesuai jumlah peserta yang dipesan. Jika ketua rombongan ikut perjalanan, masukkan namanya sebagai Peserta 1.</p>
+<p class="section-desc">Isi data seluruh peserta sesuai jumlah booking. Peserta 1 menjadi kontak utama booking, jadi nomor WhatsApp peserta pertama wajib diisi.</p>
 <div id="participantContainer"></div>
 </section>
 
@@ -600,8 +574,14 @@ function updateParticipants() {
         </div>
       </div>
       <div class="field">
-        <label>Nomor WhatsApp (Opsional)</label>
-        <input type="tel" class="participant-phone" placeholder="08xxxxxxxxxx">
+        <label>Nomor WhatsApp ${i===1?"(Kontak Utama Booking)":"(Opsional)"}</label>
+        <input
+          type="tel"
+          class="participant-phone"
+          placeholder="08xxxxxxxxxx"
+          ${i===1?"required":""}
+        >
+        ${i===1?'<div class="small-note">Nomor ini digunakan admin untuk menghubungi kontak utama reservasi.</div>':""}
       </div>`;
     participantContainer.appendChild(card);
   }
@@ -795,14 +775,15 @@ function validateForm() {
     (paymentType!=="PELUNASAN"||payment===calculation.total);
 
   const participantNames=Array.from(document.querySelectorAll(".participant-name"));
+  const firstParticipantPhone=document.querySelector(".participant-phone");
   const proofError=validateProofFile(selectedProofFile);
 
   const valid=!loadingData&&!!trip&&!!mepo&&!!method&&
     count>=min&&count<=max&&calculation.total>0&&
-    document.getElementById("namaKetua").value.trim()!==""&&
-    document.getElementById("noWa").value.trim()!==""&&
     participantNames.length===count&&
     participantNames.every(input=>input.value.trim()!=="")&&
+    !!firstParticipantPhone&&
+    firstParticipantPhone.value.trim()!==""&&
     !!paymentType&&validPaymentAmount&&
     !proofError;
 
@@ -853,8 +834,6 @@ paymentMethodSelect.addEventListener("change",()=>{
   validateForm();
 });
 
-document.getElementById("namaKetua").addEventListener("input",validateForm);
-document.getElementById("noWa").addEventListener("input",validateForm);
 participantContainer.addEventListener("input",validateForm);
 participantContainer.addEventListener("change",validateForm);
 
@@ -888,6 +867,12 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
 
   if(peserta.some(item=>!item.nama)){
     showStatus("Nama seluruh peserta wajib diisi.","error");
+    return;
+  }
+
+  if(!peserta.length||!peserta[0].no_wa){
+    showStatus("Nomor WhatsApp Peserta 1 wajib diisi sebagai kontak utama booking.","error");
+    document.querySelector(".participant-phone")?.focus();
     return;
   }
 
@@ -935,10 +920,14 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
       action:"checkout",
       id_jadwal:trip.id_jadwal,
       id_mepo:mepo.id_mepo,
-      nama_ketua:document.getElementById("namaKetua").value.trim(),
-      no_wa:document.getElementById("noWa").value.trim(),
-      email:document.getElementById("email").value.trim(),
-      catatan:document.getElementById("catatan").value.trim(),
+
+      // Data kontak reservasi diambil dari Peserta 1.
+      // Tidak menambah peserta baru ke database.
+      nama_ketua:peserta[0].nama,
+      no_wa:peserta[0].no_wa,
+      email:"",
+      catatan:"",
+
       peserta:peserta,
       jenis_pembayaran:jenisPembayaran,
       id_metode:method.id_metode,
