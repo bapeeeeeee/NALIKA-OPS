@@ -1,1 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nalika Trip Ops</title>
+</head>
+<body>
+  <h2>Input Booking Nalika Trip</h2>
+  <form id="bookingForm">
+    <label>Tanggal <input type="date" name="tanggal" required /></label><br /><br />
+    <label>Nama Peserta <input type="text" name="nama_peserta" required /></label><br /><br />
+    <label>No WA <input type="text" name="no_wa" placeholder="08..." /></label><br /><br />
+    <label>Destinasi <select name="destinasi" id="destinasi" required></select></label><br /><br />
+    <label>Tipe Trip <select name="tipe_trip" id="tipe_trip" required></select></label><br /><br />
+    <label>Mepo <select name="mepo" id="mepo" required></select></label><br /><br />
+    <label>Nominal Masuk <input type="number" name="nominal_masuk" value="0" min="0" /></label><br /><br />
+    <label>Bukti Pembayaran <input type="text" name="bukti_pembayaran" placeholder="Link / catatan" /></label><br /><br />
+    <p>Estimasi Harga: <strong id="hargaPreview">Rp 0</strong></p>
+    <button type="submit">Kirim ke DATABASE</button>
+  </form>
+  <p id="statusMsg"></p>
 
+  <script src="database.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
