@@ -541,7 +541,10 @@ function updateQuantityLimit() {
   quantityInput.disabled=limit<1;
   quantityInput.min=Number(trip.minimum)||1;
   quantityInput.max=limit;
-  if(Number(quantityInput.value)>limit) quantityInput.value=limit;
+
+  if(quantityInput.value!==""&&Number(quantityInput.value)>limit){
+    quantityInput.value=limit;
+  }
 
   document.getElementById("kuotaInfo").textContent=
     "Sisa kuota: "+remaining+" peserta. Minimal "+
@@ -615,7 +618,6 @@ function updatePaymentAmountInfo(total) {
   const type=paymentTypeSelect.value;
   const info=document.getElementById("paymentAmountInfo");
   const dpNotice=document.getElementById("dpNotice");
-  const minimumDPText=document.getElementById("minimumDPText");
   const minimumDP=getMinimumDP(total);
 
   paymentAmountInput.max=total||"";
@@ -803,7 +805,7 @@ function validateForm() {
   const proofError=validateProofFile(selectedProofFile);
 
   const valid=!loadingData&&!!trip&&!!mepo&&!!method&&
-    count>=min&&count<=max&&calculation.total>0&&
+    Number.isInteger(count)&&count>=min&&count<=max&&calculation.total>0&&
     participantNames.length===count&&
     participantNames.every(input=>input.value.trim()!=="")&&
     !!firstParticipantPhone&&
@@ -829,17 +831,65 @@ mepoSelect.addEventListener("change",()=>{
   validateForm();
 });
 
+/* PERBAIKAN INPUT JUMLAH PESERTA */
 quantityInput.addEventListener("input",()=>{
+  // Biarkan kosong sementara saat angka sedang dihapus atau diganti.
+  if(quantityInput.value===""){
+    participantContainer.innerHTML="";
+    updateSummary();
+    validateForm();
+    return;
+  }
+
   const trip=getSelectedTrip();
+
   const max=trip?Math.min(
     Number(trip.sisa_kuota)||0,
     Number(trip.maksimum)||Number(trip.sisa_kuota)||0
   ):1;
 
-  let value=Number(quantityInput.value)||1;
-  value=Math.max(1,Math.min(value,max||1));
+  let value=Number(quantityInput.value);
+
+  if(!Number.isFinite(value)){
+    validateForm();
+    return;
+  }
+
+  // Batasi hanya jika melebihi kuota maksimum.
+  if(value>max&&max>0){
+    value=max;
+    quantityInput.value=value;
+  }
+
+  updateParticipants();
+  updateSummary();
+  validateForm();
+});
+
+// Validasi akhir ketika pengguna selesai mengedit jumlah peserta.
+quantityInput.addEventListener("change",()=>{
+  const trip=getSelectedTrip();
+
+  const min=trip?Number(trip.minimum)||1:1;
+  const max=trip?Math.min(
+    Number(trip.sisa_kuota)||0,
+    Number(trip.maksimum)||Number(trip.sisa_kuota)||0
+  ):1;
+
+  let value=Number(quantityInput.value);
+
+  if(!Number.isFinite(value)||value<min){
+    value=min;
+  }
+
+  if(max>0&&value>max){
+    value=max;
+  }
+
   quantityInput.value=value;
   updateParticipants();
+  updateSummary();
+  validateForm();
 });
 
 paymentTypeSelect.addEventListener("change",()=>{
@@ -945,14 +995,10 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
       action:"checkout",
       id_jadwal:trip.id_jadwal,
       id_mepo:mepo.id_mepo,
-
-      // Data kontak reservasi diambil dari Peserta 1.
-      // Tidak menambah peserta baru ke database.
       nama_ketua:peserta[0].nama,
       no_wa:peserta[0].no_wa,
       email:"",
       catatan:"",
-
       peserta:peserta,
       jenis_pembayaran:jenisPembayaran,
       id_metode:method.id_metode,
@@ -990,7 +1036,6 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
       "success"
     );
 
-    /* RESET FORM SETELAH CHECKOUT BERHASIL */
     this.reset();
     clearProofFile();
 
@@ -1000,10 +1045,7 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
     paymentMethodSelect.value="";
     paymentAmountInput.value="";
 
-    /* Perbarui jadwal, kuota, jumlah peserta, dan ringkasan */
     updateTrips();
-
-    /* Pertahankan daftar metode pembayaran yang sudah dimuat */
     renderPaymentMethodDetail();
     updateSummary();
 
