@@ -1,1 +1,992 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123d2b">
+  <meta name="description" content="Booking perjalanan bersama Nalika Trip.">
+  <title>Booking Trip | Nalika Trip</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #123d2b;
+      --green2: #1c5a3e;
+      --cream: #f7f7f0;
+      --gold: #c5a66a;
+      --text: #26352c;
+      --muted: #788279;
+      --border: #e5e9e2;
+      --white: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    nav {
+      height: 76px;
+      background: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7%;
+      color: white;
+    }
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .brand span {
+      color: var(--gold);
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: .9;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #123d2b, #285c40);
+      padding: 65px 20px 75px;
+      text-align: center;
+      color: white;
+    }
+
+    .hero small {
+      color: #dfc895;
+      letter-spacing: 3px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(34px, 5vw, 48px);
+      margin: 12px 0;
+    }
+
+    .hero p {
+      color: #d8e4da;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: -30px auto 70px;
+      padding: 0 20px;
+      position: relative;
+    }
+
+    .booking-layout {
+      display: grid;
+      grid-template-columns: 1.55fr .85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 35px rgba(20, 50, 30, .06);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--green);
+      margin-bottom: 5px;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .field {
+      margin-bottom: 19px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: #34483a;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: white;
+      outline: none;
+      transition: .2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green2);
+      box-shadow: 0 0 0 3px rgba(28, 90, 62, .08);
+    }
+
+    input:disabled, select:disabled {
+      background: #f3f5f2;
+      cursor: not-allowed;
+    }
+
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .participant {
+      border: 1px solid var(--border);
+      padding: 17px;
+      border-radius: 11px;
+      margin-bottom: 13px;
+      background: #fcfdfb;
+    }
+
+    .participant-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .participant-head strong {
+      font-size: 13px;
+      color: var(--green);
+    }
+
+    .participant .field {
+      margin-bottom: 12px;
+    }
+
+    .participant .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .summary {
+      position: sticky;
+      top: 20px;
+    }
+
+    .summary h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--green);
+      font-size: 21px;
+      margin-bottom: 20px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      font-size: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row span:first-child {
+      color: var(--muted);
+    }
+
+    .summary-row strong {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .total {
+      margin-top: 17px;
+      padding: 18px;
+      background: #f0f5ef;
+      border-radius: 10px;
+    }
+
+    .total span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .total strong {
+      display: block;
+      font-size: 25px;
+      color: var(--green);
+      margin-top: 5px;
+    }
+
+    .notice {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 9px;
+      background: var(--green);
+      color: white;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .btn:hover {
+      background: var(--green2);
+    }
+
+    .btn:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .status {
+      padding: 13px 15px;
+      border-radius: 9px;
+      font-size: 12px;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .status.error {
+      display: block;
+      background: #fff0ef;
+      color: #a52b24;
+    }
+
+    .status.success {
+      display: block;
+      background: #edf7ed;
+      color: #24612e;
+    }
+
+    .status.info {
+      display: block;
+      background: #eef4f0;
+      color: var(--green);
+    }
+
+    .loading {
+      color: var(--muted);
+      font-size: 12px;
+      padding: 12px 0;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    footer {
+      background: var(--green);
+      color: #d5e0d8;
+      padding: 28px 20px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    @media (max-width: 800px) {
+      .booking-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        position: static;
+      }
+
+      .container {
+        margin-top: -25px;
+      }
+
+      .panel {
+        padding: 21px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      nav {
+        height: 65px;
+        padding: 0 20px;
+      }
+
+      .brand {
+        font-size: 22px;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .hero {
+        padding: 50px 18px 65px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav>
+  <a href="index.html" class="brand">NALIKA<span>.</span></a>
+  <a href="index.html" class="nav-link">← Kembali ke Beranda</a>
+</nav>
+
+<header class="hero">
+  <small>PLAN YOUR JOURNEY</small>
+  <h1>Booking Your Trip</h1>
+  <p>Mulai perjalanan dan ciptakan pengalaman yang berkesan.</p>
+</header>
+
+<main class="container">
+
+  <div id="statusMessage" class="status"></div>
+
+  <form id="bookingForm">
+
+    <div class="booking-layout">
+
+      <div>
+
+        <section class="panel">
+          <h2 class="section-title">Informasi Perjalanan</h2>
+          <p class="section-desc">
+            Tentukan destinasi dan jadwal perjalanan yang tersedia.
+          </p>
+
+          <div class="field">
+            <label for="destination">Destinasi</label>
+            <select id="destination" required>
+              <option value="">Memuat destinasi...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="trip">Jadwal Trip</label>
+            <select id="trip" required disabled>
+              <option value="">Pilih destinasi terlebih dahulu</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="mepo">Meeting Point (MEPO)</label>
+            <select id="mepo" required disabled>
+              <option value="">Memuat MEPO...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="jumlahPeserta">Jumlah Peserta</label>
+            <input type="number" id="jumlahPeserta" min="1" value="1" required>
+            <div class="small-note" id="kuotaInfo">
+              Pilih jadwal untuk melihat kuota tersedia.
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="section-title">Data Ketua Rombongan</h2>
+          <p class="section-desc">
+            Isi informasi orang yang bertanggung jawab atas reservasi.
+          </p>
+
+          <div class="field">
+            <label for="namaKetua">Nama Lengkap</label>
+            <input type="text" id="namaKetua" placeholder="Nama ketua rombongan" required>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="noWa">Nomor WhatsApp</label>
+              <input type="tel" id="noWa" placeholder="08xxxxxxxxxx" required>
+            </div>
+
+            <div class="field">
+              <label for="email">Email (Opsional)</label>
+              <input type="email" id="email" placeholder="email@example.com">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="catatan">Catatan Tambahan</label>
+            <textarea id="catatan" placeholder="Permintaan atau informasi tambahan (opsional)"></textarea>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="section-title">Data Peserta</h2>
+          <p class="section-desc">
+            Masukkan nama setiap peserta yang akan mengikuti trip.
+          </p>
+
+          <div id="participantContainer"></div>
+        </section>
+
+      </div>
+
+      <aside class="summary">
+        <section class="panel">
+          <h3>Ringkasan Booking</h3>
+
+          <div class="summary-row">
+            <span>Destinasi</span>
+            <strong id="sumDestination">-</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Jadwal</span>
+            <strong id="sumDate">-</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Jenis Trip</span>
+            <strong id="sumType">-</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Harga per orang</span>
+            <strong id="sumPrice">Rp0</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Jumlah peserta</span>
+            <strong id="sumPeople">1 orang</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Biaya MEPO</span>
+            <strong id="sumMepo">Rp0</strong>
+          </div>
+
+          <div class="total">
+            <span>Estimasi Total Tagihan</span>
+            <strong id="sumTotal">Rp0</strong>
+          </div>
+
+          <p class="notice">
+            Harga akan divalidasi kembali oleh sistem sebelum reservasi disimpan.
+            Reservasi belum berarti otomatis dikonfirmasi.
+          </p>
+
+          <br>
+
+          <button type="submit" class="btn" id="submitButton" disabled>
+            Kirim Reservasi
+          </button>
+        </section>
+      </aside>
+
+    </div>
+
+  </form>
+</main>
+
+<footer>
+  © <span id="year"></span> Nalika Trip. Explore More, Experience More.
+</footer>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwycFZVHXUCRmcaTkMWHzl07nEanQ4pZ0KhT2Ukr-w6rgfGB9u2FiIjaJ03vtkwJuBd/exec";
+
+let destinations = [];
+let trips = [];
+let mepos = [];
+
+const destinationSelect = document.getElementById("destination");
+const tripSelect = document.getElementById("trip");
+const mepoSelect = document.getElementById("mepo");
+const participantContainer = document.getElementById("participantContainer");
+const quantityInput = document.getElementById("jumlahPeserta");
+const submitButton = document.getElementById("submitButton");
+const statusMessage = document.getElementById("statusMessage");
+
+let loadingData = false;
+
+function formatRupiah(value) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(Number(value) || 0);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function showStatus(message, type) {
+  statusMessage.textContent = message;
+  statusMessage.className = "status " + type;
+  statusMessage.style.display = "block";
+}
+
+function clearStatus() {
+  statusMessage.textContent = "";
+  statusMessage.className = "status";
+  statusMessage.style.display = "none";
+}
+
+async function getAPI(action) {
+  const response = await fetch(API_URL + "?action=" + encodeURIComponent(action));
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.message || "Gagal mengambil data.");
+  }
+
+  return result.data || [];
+}
+
+async function initializeBooking() {
+  loadingData = true;
+  submitButton.disabled = true;
+
+  try {
+    const results = await Promise.all([
+      getAPI("destinations"),
+      getAPI("trips"),
+      getAPI("mepo")
+    ]);
+
+    destinations = results[0];
+    trips = results[1];
+    mepos = results[2];
+
+    renderDestinations();
+    renderMepos();
+
+    const requestedDestination = new URLSearchParams(location.search).get("destinasi");
+
+    if (requestedDestination &&
+        destinations.some(d => d.id_destinasi === requestedDestination)) {
+      destinationSelect.value = requestedDestination;
+    }
+
+    updateTrips();
+    updateParticipants();
+    updateSummary();
+
+    if (!destinations.length) {
+      showStatus("Belum ada destinasi aktif.", "info");
+    }
+
+  } catch (error) {
+    showStatus("Gagal memuat data: " + error.message, "error");
+    destinationSelect.innerHTML = '<option value="">Data tidak tersedia</option>';
+  } finally {
+    loadingData = false;
+    validateForm();
+  }
+}
+
+function renderDestinations() {
+  destinationSelect.innerHTML = '<option value="">Pilih destinasi</option>';
+
+  destinations.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.id_destinasi;
+    option.textContent = item.nama_destinasi + " — " + item.lokasi;
+    destinationSelect.appendChild(option);
+  });
+}
+
+function renderMepos() {
+  mepoSelect.innerHTML = '<option value="">Pilih meeting point</option>';
+
+  mepos.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.id_mepo;
+    option.textContent =
+      item.nama_mepo + " (" + item.lokasi + ") — " +
+      formatRupiah(item.biaya) +
+      (normalisasiSkema(item.skema) === "/ORANG" ? "/orang" : "/rombongan");
+
+    mepoSelect.appendChild(option);
+  });
+
+  mepoSelect.disabled = mepos.length === 0;
+}
+
+function normalisasiSkema(value) {
+  return String(value || "").trim().toUpperCase();
+}
+
+function updateTrips() {
+  const destinationId = destinationSelect.value;
+
+  tripSelect.innerHTML = '<option value="">Pilih jadwal trip</option>';
+  tripSelect.disabled = true;
+
+  const available = trips.filter(item =>
+    item.id_destinasi === destinationId
+  );
+
+  available.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.id_jadwal;
+    option.textContent =
+      item.tanggal + " — " + item.jenis_trip +
+      " — " + formatRupiah(item.harga) +
+      " — Sisa " + item.sisa_kuota + " kursi";
+
+    tripSelect.appendChild(option);
+  });
+
+  if (available.length) {
+    tripSelect.disabled = false;
+  } else if (destinationId) {
+    tripSelect.innerHTML = '<option value="">Belum ada jadwal tersedia</option>';
+  }
+
+  quantityInput.value = 1;
+  updateQuantityLimit();
+  updateSummary();
+  validateForm();
+}
+
+function getSelectedTrip() {
+  return trips.find(item => item.id_jadwal === tripSelect.value) || null;
+}
+
+function getSelectedMepo() {
+  return mepos.find(item => item.id_mepo === mepoSelect.value) || null;
+}
+
+function updateQuantityLimit() {
+  const trip = getSelectedTrip();
+
+  if (!trip) {
+    quantityInput.min = 1;
+    quantityInput.max = 1;
+    quantityInput.value = 1;
+    quantityInput.disabled = true;
+    document.getElementById("kuotaInfo").textContent =
+      "Pilih jadwal untuk melihat kuota tersedia.";
+    return;
+  }
+
+  const remaining = Math.max(0, Number(trip.sisa_kuota) || 0);
+  const maximum = Number(trip.maksimum) || remaining;
+  const limit = Math.min(remaining, maximum);
+
+  quantityInput.disabled = limit < 1;
+  quantityInput.min = Number(trip.minimum) || 1;
+  quantityInput.max = limit;
+
+  if (Number(quantityInput.value) > limit) {
+    quantityInput.value = limit;
+  }
+
+  document.getElementById("kuotaInfo").textContent =
+    "Sisa kuota: " + remaining +
+    " peserta. Minimal " + (Number(trip.minimum) || 1) +
+    " peserta, maksimal " + limit + " peserta.";
+}
+
+function updateParticipants() {
+  const count = Math.max(0, Math.min(100, Number(quantityInput.value) || 0));
+  participantContainer.innerHTML = "";
+
+  for (let i = 1; i <= count; i++) {
+    const card = document.createElement("div");
+    card.className = "participant";
+
+    card.innerHTML = `
+      <div class="participant-head">
+        <strong>Peserta ${i}</strong>
+      </div>
+
+      <div class="field">
+        <label>Nama Lengkap</label>
+        <input type="text" class="participant-name"
+          placeholder="Nama peserta ${i}" required>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Jenis Kelamin</label>
+          <select class="participant-gender">
+            <option value="">Pilih</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Usia</label>
+          <input type="number" class="participant-age"
+            min="1" max="120" placeholder="Usia">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Nomor WhatsApp (Opsional)</label>
+        <input type="tel" class="participant-phone"
+          placeholder="08xxxxxxxxxx">
+      </div>
+    `;
+
+    participantContainer.appendChild(card);
+  }
+
+  updateSummary();
+  validateForm();
+}
+
+function updateSummary() {
+  const trip = getSelectedTrip();
+  const mepo = getSelectedMepo();
+  const destination = destinations.find(
+    item => item.id_destinasi === destinationSelect.value
+  );
+
+  const count = Number(quantityInput.value) || 0;
+  const price = trip ? Number(trip.harga) || 0 : 0;
+
+  let mepoCost = 0;
+
+  if (mepo) {
+    const scheme = normalisasiSkema(mepo.skema);
+
+    if (scheme === "/ORANG" || scheme === "PER ORANG") {
+      mepoCost = Number(mepo.biaya) * count;
+    } else {
+      mepoCost = Number(mepo.biaya);
+    }
+  }
+
+  const total = price * count + mepoCost;
+
+  document.getElementById("sumDestination").textContent =
+    destination ? destination.nama_destinasi : "-";
+
+  document.getElementById("sumDate").textContent =
+    trip ? trip.tanggal : "-";
+
+  document.getElementById("sumType").textContent =
+    trip ? trip.jenis_trip : "-";
+
+  document.getElementById("sumPrice").textContent =
+    formatRupiah(price);
+
+  document.getElementById("sumPeople").textContent =
+    count + " orang";
+
+  document.getElementById("sumMepo").textContent =
+    formatRupiah(mepoCost);
+
+  document.getElementById("sumTotal").textContent =
+    formatRupiah(total);
+}
+
+function validateForm() {
+  const trip = getSelectedTrip();
+  const mepo = getSelectedMepo();
+  const count = Number(quantityInput.value);
+  const min = trip ? Number(trip.minimum) || 1 : 1;
+  const max = trip
+    ? Math.min(
+        Number(trip.sisa_kuota) || 0,
+        Number(trip.maksimum) || Number(trip.sisa_kuota) || 0
+      )
+    : 0;
+
+  const valid =
+    !loadingData &&
+    !!trip &&
+    !!mepo &&
+    count >= min &&
+    count <= max &&
+    Number(trip.harga) > 0 &&
+    document.getElementById("namaKetua").value.trim() !== "" &&
+    document.getElementById("noWa").value.trim() !== "" &&
+    document.querySelectorAll(".participant-name").length === count &&
+    Array.from(document.querySelectorAll(".participant-name"))
+      .every(input => input.value.trim() !== "");
+
+  submitButton.disabled = !valid;
+}
+
+destinationSelect.addEventListener("change", updateTrips);
+
+tripSelect.addEventListener("change", () => {
+  quantityInput.value = 1;
+  updateQuantityLimit();
+  updateParticipants();
+  updateSummary();
+  validateForm();
+});
+
+mepoSelect.addEventListener("change", () => {
+  updateSummary();
+  validateForm();
+});
+
+quantityInput.addEventListener("input", () => {
+  const trip = getSelectedTrip();
+  const max = trip
+    ? Math.min(
+        Number(trip.sisa_kuota) || 0,
+        Number(trip.maksimum) || Number(trip.sisa_kuota) || 0
+      )
+    : 1;
+
+  let value = Number(quantityInput.value) || 1;
+  value = Math.max(1, Math.min(value, max || 1));
+  quantityInput.value = value;
+
+  updateParticipants();
+});
+
+document.getElementById("namaKetua").addEventListener("input", validateForm);
+document.getElementById("noWa").addEventListener("input", validateForm);
+
+participantContainer.addEventListener("input", validateForm);
+participantContainer.addEventListener("change", validateForm);
+
+document.getElementById("bookingForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  clearStatus();
+
+  const trip = getSelectedTrip();
+  const mepo = getSelectedMepo();
+
+  if (!trip || !mepo) {
+    showStatus("Silakan pilih jadwal dan MEPO terlebih dahulu.", "error");
+    return;
+  }
+
+  const peserta = Array.from(
+    document.querySelectorAll(".participant")
+  ).map(card => ({
+    nama: card.querySelector(".participant-name").value.trim(),
+    jenis_kelamin: card.querySelector(".participant-gender").value,
+    usia: card.querySelector(".participant-age").value,
+    no_wa: card.querySelector(".participant-phone").value.trim()
+  }));
+
+  if (peserta.some(item => !item.nama)) {
+    showStatus("Nama seluruh peserta wajib diisi.", "error");
+    return;
+  }
+
+  const payload = {
+    action: "pendaftaran",
+    id_jadwal: trip.id_jadwal,
+    id_mepo: mepo.id_mepo,
+    nama_ketua: document.getElementById("namaKetua").value.trim(),
+    no_wa: document.getElementById("noWa").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    catatan: document.getElementById("catatan").value.trim(),
+    peserta: peserta
+  };
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Mengirim Reservasi...";
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(result.message || "Reservasi gagal disimpan.");
+    }
+
+    showStatus(
+      "Reservasi berhasil dikirim! ID Reservasi: " +
+      result.id_reservasi +
+      ". Total tagihan: " + formatRupiah(result.total_tagihan) +
+      ". Simpan ID ini untuk proses selanjutnya.",
+      "success"
+    );
+
+    this.reset();
+    destinationSelect.value = "";
+    tripSelect.innerHTML = '<option value="">Pilih destinasi terlebih dahulu</option>';
+    tripSelect.disabled = true;
+    mepoSelect.value = "";
+    quantityInput.value = 1;
+    quantityInput.disabled = true;
+    participantContainer.innerHTML = "";
+    updateSummary();
+    document.getElementById("kuotaInfo").textContent =
+      "Pilih jadwal untuk melihat kuota tersedia.";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+  } catch (error) {
+    showStatus(
+      "Reservasi belum berhasil dikirim: " + error.message +
+      ". Jangan kirim ulang sebelum memeriksa database.",
+      "error"
+    );
+  } finally {
+    submitButton.textContent = "Kirim Reservasi";
+    validateForm();
+  }
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+initializeBooking();
+</script>
+
+</body>
+</html>
+
