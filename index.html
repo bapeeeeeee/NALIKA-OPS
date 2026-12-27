@@ -102,35 +102,11 @@
         </a>
       </div>
 
-      <div class="destination-grid">
+      <div class="destination-grid" id="homeDestinationContainer">
 
-        <article class="destination-card">
-          <div class="destination-image kawah-ratu">
-            <span class="destination-tag">ADVENTURE</span>
-          </div>
-
-          <div class="destination-info">
-            <div>
-              <h3>Kawah Ratu</h3>
-              <p>Gunung Salak, Bogor</p>
-            </div>
-            <a href="destinasi.html" aria-label="Lihat Kawah Ratu">↗</a>
-          </div>
-        </article>
-
-        <article class="destination-card">
-          <div class="destination-image papandayan">
-            <span class="destination-tag">NATURE</span>
-          </div>
-
-          <div class="destination-info">
-            <div>
-              <h3>Gunung Papandayan</h3>
-              <p>Garut, Jawa Barat</p>
-            </div>
-            <a href="destinasi.html" aria-label="Lihat Papandayan">↗</a>
-          </div>
-        </article>
+        <div class="home-destination-status">
+          Memuat destinasi Nalika Trip...
+        </div>
 
       </div>
     </section>
@@ -180,6 +156,115 @@
     </div>
   </footer>
 
+  <style>
+    .home-destination-status {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 35px 15px;
+      color: #778078;
+      font-size: 14px;
+    }
+  </style>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwycFZVHXUCRmcaTkMWHzl07nEanQ4pZ0KhT2Ukr-w6rgfGB9u2FiIjaJ03vtkwJuBd/exec";
+
+    const homeContainer = document.getElementById("homeDestinationContainer");
+
+    function homeEscapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char];
+      });
+    }
+
+    function homeImageClass(id) {
+      if (id === "KR001") return "kawah-ratu";
+      if (id === "PPD001") return "papandayan";
+      return "";
+    }
+
+    async function loadHomeDestinations() {
+      try {
+        const response = await fetch(API_URL + "?action=destinations");
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const result = await response.json();
+
+        if (!result.success || !Array.isArray(result.data)) {
+          throw new Error("Format data API tidak sesuai.");
+        }
+
+        const destinations = result.data.slice(0, 3);
+
+        if (destinations.length === 0) {
+          homeContainer.innerHTML = `
+            <div class="home-destination-status">
+              Belum ada destinasi aktif.
+            </div>
+          `;
+          return;
+        }
+
+        homeContainer.innerHTML = destinations.map(function(item) {
+          const id = homeEscapeHTML(item.id_destinasi);
+          const nama = homeEscapeHTML(item.nama_destinasi);
+          const lokasi = homeEscapeHTML(item.lokasi);
+          const image = homeImageClass(item.id_destinasi);
+
+          return `
+            <article class="destination-card">
+
+              <a href="destinasi.html" style="text-decoration:none;color:inherit;">
+
+                <div class="destination-image ${image}">
+                  <span class="destination-tag">ADVENTURE</span>
+                </div>
+
+                <div class="destination-info">
+                  <div>
+                    <h3>${nama}</h3>
+                    <p>${lokasi}</p>
+                  </div>
+                  <span>↗</span>
+                </div>
+
+              </a>
+
+              <a href="booking.html?destinasi=${encodeURIComponent(id)}"
+                 class="text-link"
+                 style="display:inline-block;margin-top:12px;">
+                Lihat Pilihan Trip ↗
+              </a>
+
+            </article>
+          `;
+        }).join("");
+
+      } catch (error) {
+        console.error("Gagal memuat destinasi homepage:", error);
+
+        homeContainer.innerHTML = `
+          <div class="home-destination-status">
+            Destinasi belum dapat dimuat.
+            Silakan kunjungi halaman destinasi.
+          </div>
+        `;
+      }
+    }
+
+    loadHomeDestinations();
+  </script>
+
   <script src="assets/js/app.js"></script>
+
 </body>
 </html>
