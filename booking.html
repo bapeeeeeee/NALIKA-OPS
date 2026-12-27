@@ -77,13 +77,7 @@ footer{background:var(--green);color:#d5e0d8;padding:28px 20px;text-align:center
 .upload-file-info{font-size:11px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
 .remove-file{margin-top:10px;padding:8px 13px;border:1px solid #e7c7c4;border-radius:7px;background:#fff5f4;color:#a52b24;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .upload-hint{font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px}
-
-/* DETAIL METODE PEMBAYARAN */
-.method-detail{
-  display:none;padding:17px;background:#f5f8f4;
-  border:1px solid #dce9dc;border-radius:11px;margin-top:-5px;
-  margin-bottom:19px;font-size:12px;line-height:1.8;
-}
+.method-detail{display:none;padding:17px;background:#f5f8f4;border:1px solid #dce9dc;border-radius:11px;margin-top:-5px;margin-bottom:19px;font-size:12px;line-height:1.8}
 .method-detail strong{color:var(--green)}
 .method-detail .detail-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px}
 .method-detail .detail-value{font-size:15px;font-weight:700;color:var(--green);overflow-wrap:anywhere;margin-bottom:10px}
@@ -181,12 +175,11 @@ footer{background:var(--green);color:#d5e0d8;padding:28px 20px;text-align:center
 <label for="jenisPembayaran">Jenis Pembayaran</label>
 <select id="jenisPembayaran" required>
 <option value="DP">DP (Uang Muka)</option>
-<option value="CICILAN">Cicilan</option>
 <option value="PELUNASAN">Pelunasan</option>
 </select>
 <div class="dp-notice" id="dpNotice">
 <strong>Ketentuan DP Nalika Trip</strong>
-DP minimal sebesar 50% dari total tagihan.
+DP minimal sebesar 50% dari total tagihan dan harus kurang dari total tagihan.
 <div id="minimumDPText">Minimal DP: Rp0</div>
 </div>
 </div>
@@ -413,12 +406,19 @@ function renderPaymentMethods() {
 
   activeMethods.forEach(item=>{
     const option=document.createElement("option");
+    const type=normalisasiMetode(item.metode);
+    const provider=String(item.nama_metode||item.nama_bank||"").trim();
+
     option.value=item.id_metode;
-    option.textContent=item.label||(
-      normalisasiMetode(item.metode)==="TRANSFER BANK"?"Transfer Bank":
-      normalisasiMetode(item.metode)==="E-WALLET"?"E-Wallet":
-      normalisasiMetode(item.metode)
-    );
+
+    if(type==="TRANSFER BANK") {
+      option.textContent="Transfer Bank — "+(provider||"Bank");
+    } else if(type==="E-WALLET") {
+      option.textContent="E-Wallet — "+(provider||"E-Wallet");
+    } else {
+      option.textContent=item.label||type;
+    }
+
     paymentMethodSelect.appendChild(option);
   });
 
@@ -643,24 +643,26 @@ function updatePaymentAmountInfo(total) {
   if(type==="DP"){
     paymentAmountInput.min=minimumDP||1;
     paymentAmountInput.readOnly=false;
-    if(paymentAmountInput.value&&Number(paymentAmountInput.value)>0&&Number(paymentAmountInput.value)<minimumDP){
+
+    const payment=Number(paymentAmountInput.value)||0;
+
+    if(payment>0&&payment<minimumDP){
       paymentAmountInput.setCustomValidity("DP minimal 50% dari total tagihan.");
-    }else paymentAmountInput.setCustomValidity("");
+    }else if(payment>0&&payment>=total){
+      paymentAmountInput.setCustomValidity("Jika membayar penuh, pilih Pelunasan.");
+    }else{
+      paymentAmountInput.setCustomValidity("");
+    }
 
     info.innerHTML="DP minimal <strong>"+formatRupiah(minimumDP)+
-      "</strong> (50% dari total tagihan). Sisa pembayaran dapat dilunasi kemudian.";
+      "</strong> (50% dari total tagihan). Nominal harus kurang dari total tagihan. Sisa pembayaran dapat dilunasi kemudian.";
+
   }else if(type==="PELUNASAN"){
     paymentAmountInput.min=total||1;
     paymentAmountInput.value=total>0?total:"";
     paymentAmountInput.readOnly=true;
     paymentAmountInput.setCustomValidity("");
     info.textContent="Nominal pelunasan mengikuti seluruh total tagihan.";
-  }else{
-    paymentAmountInput.min=1;
-    paymentAmountInput.readOnly=false;
-    paymentAmountInput.setCustomValidity("");
-    if(Number(paymentAmountInput.value)>total) paymentAmountInput.value=total||"";
-    info.textContent="Masukkan nominal cicilan. Nominal tidak boleh melebihi total tagihan.";
   }
 }
 
@@ -782,10 +784,14 @@ function validateForm() {
   const payment=Number(paymentAmountInput.value);
   const paymentType=paymentTypeSelect.value;
   const minimumDP=getMinimumDP(calculation.total);
-  const validDP=paymentType!=="DP"||payment>=minimumDP;
 
-  const validPaymentAmount=Number.isFinite(payment)&&payment>0&&
-    payment<=calculation.total&&validDP&&
+  const validDP=paymentType!=="DP"||
+    (payment>=minimumDP&&payment<calculation.total);
+
+  const validPaymentAmount=Number.isFinite(payment)&&
+    payment>0&&
+    payment<=calculation.total&&
+    validDP&&
     (paymentType!=="PELUNASAN"||payment===calculation.total);
 
   const participantNames=Array.from(document.querySelectorAll(".participant-name"));
@@ -897,6 +903,12 @@ document.getElementById("bookingForm").addEventListener("submit",async function(
   if(jenisPembayaran==="DP"&&jumlahPembayaran<minimumDP){
     showStatus("DP minimal 50% dari total tagihan. Minimal pembayaran adalah "+formatRupiah(minimumDP)+".","error");
     paymentAmountInput.focus();
+    return;
+  }
+
+  if(jenisPembayaran==="DP"&&jumlahPembayaran>=calculation.total){
+    showStatus("Jika membayar penuh, pilih Pelunasan.","error");
+    paymentTypeSelect.focus();
     return;
   }
 
