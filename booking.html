@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#123d2b">
-  <meta name="description" content="Booking perjalanan bersama Nalika Trip.">
+  <meta name="description" content="Booking dan pembayaran perjalanan bersama Nalika Trip.">
   <title>Booking Trip | Nalika Trip</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -252,6 +252,26 @@
       margin-top: 5px;
     }
 
+    .payment-total {
+      margin-top: 12px;
+      padding: 15px;
+      background: #faf7ef;
+      border: 1px solid #eee5d2;
+      border-radius: 10px;
+    }
+
+    .payment-total span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .payment-total strong {
+      display: block;
+      color: var(--green);
+      font-size: 19px;
+      margin-top: 4px;
+    }
+
     .notice {
       margin-top: 16px;
       font-size: 11px;
@@ -288,6 +308,8 @@
       font-size: 12px;
       margin-bottom: 18px;
       display: none;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
     }
 
     .status.error {
@@ -318,6 +340,21 @@
       color: var(--muted);
       font-size: 11px;
       margin-top: 6px;
+      line-height: 1.6;
+    }
+
+    .payment-info {
+      padding: 14px;
+      background: #f5f8f4;
+      border-radius: 10px;
+      color: #536358;
+      font-size: 11px;
+      line-height: 1.7;
+      margin-bottom: 19px;
+    }
+
+    .payment-info strong {
+      color: var(--green);
     }
 
     footer {
@@ -378,7 +415,7 @@
 <header class="hero">
   <small>PLAN YOUR JOURNEY</small>
   <h1>Booking Your Trip</h1>
-  <p>Mulai perjalanan dan ciptakan pengalaman yang berkesan.</p>
+  <p>Pesan perjalanan dan kirim pembayaran dalam satu proses.</p>
 </header>
 
 <main class="container">
@@ -420,7 +457,7 @@
 
           <div class="field">
             <label for="jumlahPeserta">Jumlah Peserta</label>
-            <input type="number" id="jumlahPeserta" min="1" value="1" required>
+            <input type="number" id="jumlahPeserta" min="1" value="1" required disabled>
             <div class="small-note" id="kuotaInfo">
               Pilih jadwal untuk melihat kuota tersedia.
             </div>
@@ -430,7 +467,7 @@
         <section class="panel">
           <h2 class="section-title">Data Ketua Rombongan</h2>
           <p class="section-desc">
-            Isi informasi orang yang bertanggung jawab atas reservasi.
+            Isi informasi orang yang bertanggung jawab atas booking.
           </p>
 
           <div class="field">
@@ -463,6 +500,56 @@
           </p>
 
           <div id="participantContainer"></div>
+        </section>
+
+        <section class="panel">
+          <h2 class="section-title">Pembayaran</h2>
+          <p class="section-desc">
+            Pilih jenis pembayaran dan masukkan bukti pembayaran.
+          </p>
+
+          <div class="field">
+            <label for="jenisPembayaran">Jenis Pembayaran</label>
+            <select id="jenisPembayaran" required>
+              <option value="DP">DP (Uang Muka)</option>
+              <option value="CICILAN">Cicilan</option>
+              <option value="PELUNASAN">Pelunasan</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="metodePembayaran">Metode Pembayaran</label>
+            <select id="metodePembayaran" required>
+              <option value="">Pilih metode pembayaran</option>
+              <option value="TRANSFER BANK">Transfer Bank</option>
+              <option value="QRIS">QRIS</option>
+              <option value="E-WALLET">E-Wallet</option>
+              <option value="TUNAI">Tunai</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="jumlahPembayaran">Jumlah Pembayaran</label>
+            <input type="number" id="jumlahPembayaran" min="1" step="1"
+              placeholder="Masukkan nominal pembayaran" required>
+            <div class="small-note" id="paymentAmountInfo">
+              Masukkan nominal yang akan dibayarkan.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="buktiPembayaran">Link Bukti Pembayaran</label>
+            <input type="url" id="buktiPembayaran"
+              placeholder="https://drive.google.com/..."
+              required>
+            <div class="small-note">
+              Unggah bukti pembayaran ke penyimpanan online, atur akses agar dapat dibuka, lalu tempel tautannya di sini.
+            </div>
+          </div>
+
+          <div class="payment-info">
+            <strong>Informasi:</strong> Pembayaran yang dikirim akan berstatus menunggu verifikasi admin. Pastikan nominal dan link bukti pembayaran sudah benar. Halaman ini belum memproses transaksi otomatis melalui bank atau payment gateway.
+          </div>
         </section>
 
       </div>
@@ -502,19 +589,28 @@
           </div>
 
           <div class="total">
-            <span>Estimasi Total Tagihan</span>
+            <span>Total Tagihan</span>
             <strong id="sumTotal">Rp0</strong>
           </div>
 
+          <div class="payment-total">
+            <span>Nominal yang Dibayarkan</span>
+            <strong id="sumPayment">Rp0</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Sisa Tagihan</span>
+            <strong id="sumRemaining">Rp0</strong>
+          </div>
+
           <p class="notice">
-            Harga akan divalidasi kembali oleh sistem sebelum reservasi disimpan.
-            Reservasi belum berarti otomatis dikonfirmasi.
+            Booking dan pembayaran akan dikirim bersamaan. Reservasi belum otomatis dikonfirmasi sampai admin menyelesaikan pemeriksaan.
           </p>
 
           <br>
 
           <button type="submit" class="btn" id="submitButton" disabled>
-            Kirim Reservasi
+            Kirim Booking & Pembayaran
           </button>
         </section>
       </aside>
@@ -534,6 +630,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwycFZVHXUCRmcaTkMWHzl0
 let destinations = [];
 let trips = [];
 let mepos = [];
+let loadingData = false;
+let submitting = false;
 
 const destinationSelect = document.getElementById("destination");
 const tripSelect = document.getElementById("trip");
@@ -542,8 +640,10 @@ const participantContainer = document.getElementById("participantContainer");
 const quantityInput = document.getElementById("jumlahPeserta");
 const submitButton = document.getElementById("submitButton");
 const statusMessage = document.getElementById("statusMessage");
-
-let loadingData = false;
+const paymentTypeSelect = document.getElementById("jenisPembayaran");
+const paymentMethodSelect = document.getElementById("metodePembayaran");
+const paymentAmountInput = document.getElementById("jumlahPembayaran");
+const paymentProofInput = document.getElementById("buktiPembayaran");
 
 function formatRupiah(value) {
   return new Intl.NumberFormat("id-ID", {
@@ -604,10 +704,13 @@ async function initializeBooking() {
     renderDestinations();
     renderMepos();
 
-    const requestedDestination = new URLSearchParams(location.search).get("destinasi");
+    const requestedDestination =
+      new URLSearchParams(location.search).get("destinasi");
 
-    if (requestedDestination &&
-        destinations.some(d => d.id_destinasi === requestedDestination)) {
+    if (
+      requestedDestination &&
+      destinations.some(d => d.id_destinasi === requestedDestination)
+    ) {
       destinationSelect.value = requestedDestination;
     }
 
@@ -621,7 +724,8 @@ async function initializeBooking() {
 
   } catch (error) {
     showStatus("Gagal memuat data: " + error.message, "error");
-    destinationSelect.innerHTML = '<option value="">Data tidak tersedia</option>';
+    destinationSelect.innerHTML =
+      '<option value="">Data tidak tersedia</option>';
   } finally {
     loadingData = false;
     validateForm();
@@ -629,18 +733,21 @@ async function initializeBooking() {
 }
 
 function renderDestinations() {
-  destinationSelect.innerHTML = '<option value="">Pilih destinasi</option>';
+  destinationSelect.innerHTML =
+    '<option value="">Pilih destinasi</option>';
 
   destinations.forEach(item => {
     const option = document.createElement("option");
     option.value = item.id_destinasi;
-    option.textContent = item.nama_destinasi + " — " + item.lokasi;
+    option.textContent =
+      item.nama_destinasi + " — " + item.lokasi;
     destinationSelect.appendChild(option);
   });
 }
 
 function renderMepos() {
-  mepoSelect.innerHTML = '<option value="">Pilih meeting point</option>';
+  mepoSelect.innerHTML =
+    '<option value="">Pilih meeting point</option>';
 
   mepos.forEach(item => {
     const option = document.createElement("option");
@@ -648,7 +755,11 @@ function renderMepos() {
     option.textContent =
       item.nama_mepo + " (" + item.lokasi + ") — " +
       formatRupiah(item.biaya) +
-      (normalisasiSkema(item.skema) === "/ORANG" ? "/orang" : "/rombongan");
+      (
+        normalisasiSkema(item.skema) === "/ORANG"
+          ? "/orang"
+          : "/rombongan"
+      );
 
     mepoSelect.appendChild(option);
   });
@@ -663,7 +774,8 @@ function normalisasiSkema(value) {
 function updateTrips() {
   const destinationId = destinationSelect.value;
 
-  tripSelect.innerHTML = '<option value="">Pilih jadwal trip</option>';
+  tripSelect.innerHTML =
+    '<option value="">Pilih jadwal trip</option>';
   tripSelect.disabled = true;
 
   const available = trips.filter(item =>
@@ -684,21 +796,27 @@ function updateTrips() {
   if (available.length) {
     tripSelect.disabled = false;
   } else if (destinationId) {
-    tripSelect.innerHTML = '<option value="">Belum ada jadwal tersedia</option>';
+    tripSelect.innerHTML =
+      '<option value="">Belum ada jadwal tersedia</option>';
   }
 
   quantityInput.value = 1;
   updateQuantityLimit();
+  updateParticipants();
   updateSummary();
   validateForm();
 }
 
 function getSelectedTrip() {
-  return trips.find(item => item.id_jadwal === tripSelect.value) || null;
+  return trips.find(item =>
+    item.id_jadwal === tripSelect.value
+  ) || null;
 }
 
 function getSelectedMepo() {
-  return mepos.find(item => item.id_mepo === mepoSelect.value) || null;
+  return mepos.find(item =>
+    item.id_mepo === mepoSelect.value
+  ) || null;
 }
 
 function updateQuantityLimit() {
@@ -709,12 +827,17 @@ function updateQuantityLimit() {
     quantityInput.max = 1;
     quantityInput.value = 1;
     quantityInput.disabled = true;
+
     document.getElementById("kuotaInfo").textContent =
       "Pilih jadwal untuk melihat kuota tersedia.";
     return;
   }
 
-  const remaining = Math.max(0, Number(trip.sisa_kuota) || 0);
+  const remaining = Math.max(
+    0,
+    Number(trip.sisa_kuota) || 0
+  );
+
   const maximum = Number(trip.maksimum) || remaining;
   const limit = Math.min(remaining, maximum);
 
@@ -733,7 +856,11 @@ function updateQuantityLimit() {
 }
 
 function updateParticipants() {
-  const count = Math.max(0, Math.min(100, Number(quantityInput.value) || 0));
+  const count = Math.max(
+    0,
+    Math.min(100, Number(quantityInput.value) || 0)
+  );
+
   participantContainer.innerHTML = "";
 
   for (let i = 1; i <= count; i++) {
@@ -782,29 +909,65 @@ function updateParticipants() {
   validateForm();
 }
 
-function updateSummary() {
+function calculateTotal() {
   const trip = getSelectedTrip();
   const mepo = getSelectedMepo();
-  const destination = destinations.find(
-    item => item.id_destinasi === destinationSelect.value
-  );
-
   const count = Number(quantityInput.value) || 0;
-  const price = trip ? Number(trip.harga) || 0 : 0;
 
+  const price = trip ? Number(trip.harga) || 0 : 0;
   let mepoCost = 0;
 
   if (mepo) {
     const scheme = normalisasiSkema(mepo.skema);
+    const fee = Number(mepo.biaya) || 0;
 
     if (scheme === "/ORANG" || scheme === "PER ORANG") {
-      mepoCost = Number(mepo.biaya) * count;
+      mepoCost = fee * count;
     } else {
-      mepoCost = Number(mepo.biaya);
+      mepoCost = fee;
     }
   }
 
-  const total = price * count + mepoCost;
+  return {
+    price,
+    count,
+    mepoCost,
+    total: price * count + mepoCost
+  };
+}
+
+function updatePaymentAmountInfo(total) {
+  const type = paymentTypeSelect.value;
+  const info = document.getElementById("paymentAmountInfo");
+
+  paymentAmountInput.max = total || "";
+
+  if (type === "PELUNASAN") {
+    paymentAmountInput.value = total > 0 ? total : "";
+    paymentAmountInput.readOnly = true;
+    info.textContent =
+      "Nominal pelunasan mengikuti seluruh total tagihan.";
+  } else {
+    paymentAmountInput.readOnly = false;
+
+    if (Number(paymentAmountInput.value) > total) {
+      paymentAmountInput.value = total || "";
+    }
+
+    info.textContent =
+      type === "DP"
+        ? "Masukkan nominal uang muka. Sisa tagihan dapat dibayarkan kemudian."
+        : "Masukkan nominal cicilan yang akan dibayarkan saat ini.";
+  }
+}
+
+function updateSummary() {
+  const trip = getSelectedTrip();
+  const destination = destinations.find(item =>
+    item.id_destinasi === destinationSelect.value
+  );
+
+  const calculation = calculateTotal();
 
   document.getElementById("sumDestination").textContent =
     destination ? destination.nama_destinasi : "-";
@@ -816,29 +979,66 @@ function updateSummary() {
     trip ? trip.jenis_trip : "-";
 
   document.getElementById("sumPrice").textContent =
-    formatRupiah(price);
+    formatRupiah(calculation.price);
 
   document.getElementById("sumPeople").textContent =
-    count + " orang";
+    calculation.count + " orang";
 
   document.getElementById("sumMepo").textContent =
-    formatRupiah(mepoCost);
+    formatRupiah(calculation.mepoCost);
 
   document.getElementById("sumTotal").textContent =
-    formatRupiah(total);
+    formatRupiah(calculation.total);
+
+  updatePaymentAmountInfo(calculation.total);
+
+  const payment = Number(paymentAmountInput.value) || 0;
+  const remaining = Math.max(0, calculation.total - payment);
+
+  document.getElementById("sumPayment").textContent =
+    formatRupiah(payment);
+
+  document.getElementById("sumRemaining").textContent =
+    formatRupiah(remaining);
 }
 
 function validateForm() {
+  if (submitting) {
+    submitButton.disabled = true;
+    return;
+  }
+
   const trip = getSelectedTrip();
   const mepo = getSelectedMepo();
+  const calculation = calculateTotal();
+
   const count = Number(quantityInput.value);
   const min = trip ? Number(trip.minimum) || 1 : 1;
   const max = trip
     ? Math.min(
         Number(trip.sisa_kuota) || 0,
-        Number(trip.maksimum) || Number(trip.sisa_kuota) || 0
+        Number(trip.maksimum) ||
+          Number(trip.sisa_kuota) || 0
       )
     : 0;
+
+  const payment = Number(paymentAmountInput.value);
+  const paymentType = paymentTypeSelect.value;
+  const paymentMethod = paymentMethodSelect.value;
+  const proof = paymentProofInput.value.trim();
+
+  const validPaymentAmount =
+    Number.isFinite(payment) &&
+    payment > 0 &&
+    payment <= calculation.total &&
+    (
+      paymentType !== "PELUNASAN" ||
+      payment === calculation.total
+    );
+
+  const participantNames = Array.from(
+    document.querySelectorAll(".participant-name")
+  );
 
   const valid =
     !loadingData &&
@@ -846,12 +1046,16 @@ function validateForm() {
     !!mepo &&
     count >= min &&
     count <= max &&
-    Number(trip.harga) > 0 &&
+    calculation.total > 0 &&
     document.getElementById("namaKetua").value.trim() !== "" &&
     document.getElementById("noWa").value.trim() !== "" &&
-    document.querySelectorAll(".participant-name").length === count &&
-    Array.from(document.querySelectorAll(".participant-name"))
-      .every(input => input.value.trim() !== "");
+    participantNames.length === count &&
+    participantNames.every(input => input.value.trim() !== "") &&
+    !!paymentType &&
+    !!paymentMethod &&
+    validPaymentAmount &&
+    !!proof &&
+    paymentProofInput.checkValidity();
 
   submitButton.disabled = !valid;
 }
@@ -873,10 +1077,12 @@ mepoSelect.addEventListener("change", () => {
 
 quantityInput.addEventListener("input", () => {
   const trip = getSelectedTrip();
+
   const max = trip
     ? Math.min(
         Number(trip.sisa_kuota) || 0,
-        Number(trip.maksimum) || Number(trip.sisa_kuota) || 0
+        Number(trip.maksimum) ||
+          Number(trip.sisa_kuota) || 0
       )
     : 1;
 
@@ -887,106 +1093,218 @@ quantityInput.addEventListener("input", () => {
   updateParticipants();
 });
 
-document.getElementById("namaKetua").addEventListener("input", validateForm);
-document.getElementById("noWa").addEventListener("input", validateForm);
+paymentTypeSelect.addEventListener("change", () => {
+  updateSummary();
+  validateForm();
+});
+
+paymentAmountInput.addEventListener("input", () => {
+  updateSummary();
+  validateForm();
+});
+
+paymentMethodSelect.addEventListener("change", validateForm);
+paymentProofInput.addEventListener("input", validateForm);
+
+document.getElementById("namaKetua")
+  .addEventListener("input", validateForm);
+
+document.getElementById("noWa")
+  .addEventListener("input", validateForm);
 
 participantContainer.addEventListener("input", validateForm);
 participantContainer.addEventListener("change", validateForm);
 
-document.getElementById("bookingForm").addEventListener("submit", async function(event) {
-  event.preventDefault();
-  clearStatus();
+document.getElementById("bookingForm")
+  .addEventListener("submit", async function(event) {
+    event.preventDefault();
+    clearStatus();
 
-  const trip = getSelectedTrip();
-  const mepo = getSelectedMepo();
+    if (submitting) return;
 
-  if (!trip || !mepo) {
-    showStatus("Silakan pilih jadwal dan MEPO terlebih dahulu.", "error");
-    return;
-  }
+    const trip = getSelectedTrip();
+    const mepo = getSelectedMepo();
+    const calculation = calculateTotal();
 
-  const peserta = Array.from(
-    document.querySelectorAll(".participant")
-  ).map(card => ({
-    nama: card.querySelector(".participant-name").value.trim(),
-    jenis_kelamin: card.querySelector(".participant-gender").value,
-    usia: card.querySelector(".participant-age").value,
-    no_wa: card.querySelector(".participant-phone").value.trim()
-  }));
-
-  if (peserta.some(item => !item.nama)) {
-    showStatus("Nama seluruh peserta wajib diisi.", "error");
-    return;
-  }
-
-  const payload = {
-    action: "pendaftaran",
-    id_jadwal: trip.id_jadwal,
-    id_mepo: mepo.id_mepo,
-    nama_ketua: document.getElementById("namaKetua").value.trim(),
-    no_wa: document.getElementById("noWa").value.trim(),
-    email: document.getElementById("email").value.trim(),
-    catatan: document.getElementById("catatan").value.trim(),
-    peserta: peserta
-  };
-
-  submitButton.disabled = true;
-  submitButton.textContent = "Mengirim Reservasi...";
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    const result = await response.json();
-
-    if (!result.success) {
-      throw new Error(result.message || "Reservasi gagal disimpan.");
+    if (!trip || !mepo) {
+      showStatus(
+        "Silakan pilih jadwal dan MEPO terlebih dahulu.",
+        "error"
+      );
+      return;
     }
 
-    showStatus(
-      "Reservasi berhasil dikirim! ID Reservasi: " +
-      result.id_reservasi +
-      ". Total tagihan: " + formatRupiah(result.total_tagihan) +
-      ". Simpan ID ini untuk proses selanjutnya.",
-      "success"
-    );
+    const peserta = Array.from(
+      document.querySelectorAll(".participant")
+    ).map(card => ({
+      nama: card.querySelector(".participant-name").value.trim(),
+      jenis_kelamin:
+        card.querySelector(".participant-gender").value,
+      usia: card.querySelector(".participant-age").value,
+      no_wa:
+        card.querySelector(".participant-phone").value.trim()
+    }));
 
-    this.reset();
-    destinationSelect.value = "";
-    tripSelect.innerHTML = '<option value="">Pilih destinasi terlebih dahulu</option>';
-    tripSelect.disabled = true;
-    mepoSelect.value = "";
-    quantityInput.value = 1;
-    quantityInput.disabled = true;
-    participantContainer.innerHTML = "";
-    updateSummary();
-    document.getElementById("kuotaInfo").textContent =
-      "Pilih jadwal untuk melihat kuota tersedia.";
+    if (peserta.some(item => !item.nama)) {
+      showStatus(
+        "Nama seluruh peserta wajib diisi.",
+        "error"
+      );
+      return;
+    }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const jumlahPembayaran =
+      Number(paymentAmountInput.value);
 
-  } catch (error) {
-    showStatus(
-      "Reservasi belum berhasil dikirim: " + error.message +
-      ". Jangan kirim ulang sebelum memeriksa database.",
-      "error"
-    );
-  } finally {
-    submitButton.textContent = "Kirim Reservasi";
-    validateForm();
-  }
-});
+    if (
+      !jumlahPembayaran ||
+      jumlahPembayaran <= 0 ||
+      jumlahPembayaran > calculation.total
+    ) {
+      showStatus(
+        "Nominal pembayaran tidak valid. Periksa kembali jumlah pembayaran.",
+        "error"
+      );
+      return;
+    }
 
-document.getElementById("year").textContent = new Date().getFullYear();
+    if (
+      paymentTypeSelect.value === "PELUNASAN" &&
+      jumlahPembayaran !== calculation.total
+    ) {
+      showStatus(
+        "Untuk pelunasan, nominal pembayaran harus sama dengan total tagihan.",
+        "error"
+      );
+      return;
+    }
+
+    if (!paymentProofInput.checkValidity()) {
+      showStatus(
+        "Masukkan link bukti pembayaran yang valid.",
+        "error"
+      );
+      paymentProofInput.focus();
+      return;
+    }
+
+    const payload = {
+      action: "checkout",
+
+      id_jadwal: trip.id_jadwal,
+      id_mepo: mepo.id_mepo,
+
+      nama_ketua:
+        document.getElementById("namaKetua").value.trim(),
+
+      no_wa:
+        document.getElementById("noWa").value.trim(),
+
+      email:
+        document.getElementById("email").value.trim(),
+
+      catatan:
+        document.getElementById("catatan").value.trim(),
+
+      peserta: peserta,
+
+      jenis_pembayaran: paymentTypeSelect.value,
+
+      metode_pembayaran: paymentMethodSelect.value,
+
+      jumlah_pembayaran: jumlahPembayaran,
+
+      bukti_pembayaran: paymentProofInput.value.trim()
+    };
+
+    submitting = true;
+    submitButton.disabled = true;
+    submitButton.textContent = "Memproses Booking & Pembayaran...";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(
+          result.message ||
+          "Booking dan pembayaran gagal disimpan."
+        );
+      }
+
+      const reservationId =
+        result.id_reservasi || "-";
+
+      const paymentId =
+        result.id_pembayaran || "-";
+
+      showStatus(
+        "Booking dan pembayaran berhasil dikirim! " +
+        "Referensi reservasi: " + reservationId +
+        ". Referensi pembayaran: " + paymentId +
+        ". Nominal pembayaran: " +
+        formatRupiah(result.jumlah_pembayaran || jumlahPembayaran) +
+        ". Status: Menunggu Verifikasi. " +
+        "Simpan informasi ini untuk keperluan komunikasi dengan admin.",
+        "success"
+      );
+
+      this.reset();
+
+      destinationSelect.value = "";
+      tripSelect.innerHTML =
+        '<option value="">Pilih destinasi terlebih dahulu</option>';
+      tripSelect.disabled = true;
+
+      mepoSelect.value = "";
+      quantityInput.value = 1;
+      quantityInput.disabled = true;
+
+      participantContainer.innerHTML = "";
+
+      paymentTypeSelect.value = "DP";
+      paymentMethodSelect.value = "";
+      paymentAmountInput.value = "";
+      paymentProofInput.value = "";
+
+      updateSummary();
+
+      document.getElementById("kuotaInfo").textContent =
+        "Pilih jadwal untuk melihat kuota tersedia.";
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    } catch (error) {
+      showStatus(
+        "Pengiriman belum dapat dipastikan: " +
+        error.message +
+        ". Jangan kirim ulang sebelum admin memeriksa database, untuk menghindari data booking ganda.",
+        "error"
+      );
+
+    } finally {
+      submitting = false;
+      submitButton.textContent =
+        "Kirim Booking & Pembayaran";
+      validateForm();
+    }
+  });
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
 
 initializeBooking();
 </script>
 
 </body>
 </html>
-
