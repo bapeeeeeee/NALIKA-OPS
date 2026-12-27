@@ -48,13 +48,14 @@
       margin-top: 10px;
     }
 
-    .destination-detail {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      padding: 20px 0;
-      border-bottom: 1px solid #e5e9e2;
+    .destination-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 28px;
+    }
+
+    .destination-card {
+      min-width: 0;
     }
 
     .destination-detail p {
@@ -70,8 +71,11 @@
       color: #174b35;
     }
 
-    .destination-detail .button-primary {
-      white-space: nowrap;
+    .destination-card-description {
+      font-size: 13px;
+      color: #778078;
+      line-height: 1.8;
+      padding-bottom: 18px;
     }
 
     .destination-note {
@@ -84,6 +88,22 @@
       line-height: 1.8;
     }
 
+    .destination-status {
+      text-align: center;
+      padding: 45px 20px;
+      color: #778078;
+      font-size: 14px;
+      line-height: 1.8;
+      grid-column: 1 / -1;
+    }
+
+    .destination-status strong {
+      display: block;
+      color: #174b35;
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
     @media(max-width:600px) {
       .destination-hero {
         padding: 65px 7%;
@@ -91,11 +111,6 @@
 
       .destination-list {
         padding: 60px 7%;
-      }
-
-      .destination-detail {
-        align-items: flex-start;
-        flex-direction: column;
       }
     }
   </style>
@@ -142,59 +157,11 @@
         <h2>Jelajahi Pilihan Kami</h2>
       </div>
 
-      <div class="destination-grid">
+      <div class="destination-grid" id="destinationContainer">
 
-        <!-- KAWAH RATU -->
-        <article class="destination-card">
-
-          <div class="destination-image kawah-ratu">
-            <span class="destination-tag">ADVENTURE</span>
-          </div>
-
-          <div class="destination-info">
-            <div>
-              <h3>Kawah Ratu</h3>
-              <p>Gunung Salak, Bogor</p>
-            </div>
-            <span>↗</span>
-          </div>
-
-          <p style="font-size:13px;color:#778078;line-height:1.8;padding-bottom:18px;">
-            Nikmati petualangan menyusuri jalur alam,
-            hutan hijau, dan panorama kawah yang memukau.
-          </p>
-
-          <a href="booking.html?destinasi=KR001" class="button-primary">
-            Lihat Pilihan Trip ↗
-          </a>
-
-        </article>
-
-        <!-- PAPANDAYAN -->
-        <article class="destination-card">
-
-          <div class="destination-image papandayan">
-            <span class="destination-tag">NATURE</span>
-          </div>
-
-          <div class="destination-info">
-            <div>
-              <h3>Gunung Papandayan</h3>
-              <p>Garut, Jawa Barat</p>
-            </div>
-            <span>↗</span>
-          </div>
-
-          <p style="font-size:13px;color:#778078;line-height:1.8;padding-bottom:18px;">
-            Jelajahi pesona alam pegunungan,
-            kawah vulkanik, dan hamparan edelweiss.
-          </p>
-
-          <a href="booking.html?destinasi=PPD001" class="button-primary">
-            Lihat Pilihan Trip ↗
-          </a>
-
-        </article>
+        <div class="destination-status">
+          Memuat destinasi Nalika Trip...
+        </div>
 
       </div>
 
@@ -256,8 +223,108 @@
     </div>
   </footer>
 
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwycFZVHXUCRmcaTkMWHzl07nEanQ4pZ0KhT2Ukr-w6rgfGB9u2FiIjaJ03vtkwJuBd/exec";
+
+    const container = document.getElementById("destinationContainer");
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char];
+      });
+    }
+
+    function getDestinationImage(id) {
+      if (id === "KR001") return "kawah-ratu";
+      if (id === "PPD001") return "papandayan";
+      return "";
+    }
+
+    function renderDestinations(destinations) {
+      if (!Array.isArray(destinations) || destinations.length === 0) {
+        container.innerHTML = `
+          <div class="destination-status">
+            <strong>Belum ada destinasi tersedia.</strong>
+            Silakan cek kembali pilihan perjalanan Nalika Trip.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = destinations.map(function(item) {
+        const id = escapeHTML(item.id_destinasi);
+        const nama = escapeHTML(item.nama_destinasi);
+        const lokasi = escapeHTML(item.lokasi);
+        const deskripsi = escapeHTML(item.deskripsi);
+        const imageClass = getDestinationImage(item.id_destinasi);
+
+        return `
+          <article class="destination-card">
+
+            <div class="destination-image ${imageClass}">
+              <span class="destination-tag">ADVENTURE</span>
+            </div>
+
+            <div class="destination-info">
+              <div>
+                <h3>${nama}</h3>
+                <p>${lokasi}</p>
+              </div>
+              <span>↗</span>
+            </div>
+
+            <p class="destination-card-description">
+              ${deskripsi}
+            </p>
+
+            <a href="booking.html?destinasi=${encodeURIComponent(id)}"
+               class="button-primary">
+              Lihat Pilihan Trip ↗
+            </a>
+
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadDestinations() {
+      try {
+        const response = await fetch(API_URL + "?action=destinations");
+        
+        if (!response.ok) {
+          throw new Error("Server memberikan respons " + response.status);
+        }
+
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error("API gagal mengambil data destinasi.");
+        }
+
+        renderDestinations(result.data);
+
+      } catch (error) {
+        console.error("Gagal memuat destinasi:", error);
+
+        container.innerHTML = `
+          <div class="destination-status">
+            <strong>Destinasi belum dapat dimuat.</strong>
+            Periksa koneksi dan coba muat ulang halaman.
+          </div>
+        `;
+      }
+    }
+
+    loadDestinations();
+  </script>
+
   <script src="assets/js/app.js"></script>
 
 </body>
 </html>
-
