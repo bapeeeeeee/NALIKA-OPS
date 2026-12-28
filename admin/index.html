@@ -2,1338 +2,803 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#123d2b">
-  <title>Admin Dashboard | Nalika Trip</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --green: #123d2b;
-      --green2: #1c5940;
-      --gold: #c9a45c;
-      --cream: #f7f5ef;
-      --white: #fff;
-      --text: #26352d;
-      --muted: #7b887f;
-      --border: #e8ebe5;
-      --red: #c84b4b;
-      --orange: #d18a32;
-      --shadow: 0 12px 35px rgba(18,61,43,.07);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--cream);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-    }
-
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-
-    .hidden { display: none !important; }
-
-    /* LOGIN */
-    #loginPage {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background:
-        radial-gradient(circle at top right, rgba(201,164,92,.17), transparent 35%),
-        linear-gradient(135deg, #0c2e20, #194d35);
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: white;
-      border-radius: 24px;
-      padding: 38px;
-      box-shadow: 0 25px 70px rgba(0,0,0,.2);
-    }
-
-    .brand-mark {
-      width: 58px;
-      height: 58px;
-      border-radius: 18px;
-      display: grid;
-      place-items: center;
-      background: var(--green);
-      color: var(--gold);
-      font-family: 'Playfair Display', serif;
-      font-size: 25px;
-      margin-bottom: 24px;
-    }
-
-    .login-card h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 29px;
-      margin: 0 0 8px;
-      color: var(--green);
-    }
-
-    .login-card p {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-      margin: 0 0 28px;
-    }
-
-    .field { margin-bottom: 18px; }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 14px 15px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      outline: none;
-      background: #fbfcfa;
-      transition: .2s;
-    }
-
-    .field input:focus {
-      border-color: var(--green2);
-      box-shadow: 0 0 0 3px rgba(28,89,64,.09);
-    }
-
-    .btn {
-      border: 0;
-      border-radius: 11px;
-      padding: 12px 17px;
-      font-weight: 700;
-      transition: .2s;
-    }
-
-    .btn-primary {
-      background: var(--green);
-      color: white;
-    }
-
-    .btn-primary:hover { background: var(--green2); }
-
-    .btn-gold {
-      background: var(--gold);
-      color: #26352d;
-    }
-
-    .btn-danger {
-      background: #fff0ef;
-      color: var(--red);
-    }
-
-    .btn-light {
-      background: #eef2ed;
-      color: var(--green);
-    }
-
-    .btn:disabled {
-      opacity: .55;
-      cursor: not-allowed;
-    }
-
-    .login-submit { width: 100%; margin-top: 8px; }
-
-    .error-message {
-      color: var(--red);
-      font-size: 12px;
-      margin-top: 14px;
-      line-height: 1.5;
-    }
-
-    .login-footer {
-      margin-top: 28px;
-      text-align: center;
-      color: #a0aaa2;
-      font-size: 11px;
-    }
-
-    /* DASHBOARD */
-    #dashboardPage { min-height: 100vh; }
-
-    .sidebar {
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: 250px;
-      background: var(--green);
-      color: white;
-      padding: 27px 18px;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .sidebar-brand {
-      padding: 0 12px 30px;
-      border-bottom: 1px solid rgba(255,255,255,.13);
-    }
-
-    .sidebar-brand strong {
-      display: block;
-      font-family: 'Playfair Display', serif;
-      font-size: 23px;
-      color: #e5c47e;
-    }
-
-    .sidebar-brand span {
-      display: block;
-      font-size: 10px;
-      letter-spacing: 2px;
-      opacity: .65;
-      margin-top: 5px;
-    }
-
-    .nav-title {
-      font-size: 10px;
-      letter-spacing: 1.5px;
-      color: rgba(255,255,255,.48);
-      padding: 25px 12px 10px;
-      font-weight: 700;
-    }
-
-    .nav-btn {
-      width: 100%;
-      border: 0;
-      color: rgba(255,255,255,.75);
-      background: transparent;
-      text-align: left;
-      padding: 13px 14px;
-      border-radius: 10px;
-      margin-bottom: 5px;
-      font-weight: 600;
-      font-size: 13px;
-    }
-
-    .nav-btn:hover, .nav-btn.active {
-      color: white;
-      background: rgba(255,255,255,.12);
-    }
-
-    .sidebar-bottom {
-      margin-top: auto;
-      padding: 15px 10px 0;
-      border-top: 1px solid rgba(255,255,255,.13);
-    }
-
-    .admin-label {
-      font-size: 11px;
-      color: rgba(255,255,255,.65);
-      margin-bottom: 12px;
-      overflow-wrap: anywhere;
-    }
-
-    .logout-btn {
-      width: 100%;
-      background: rgba(255,255,255,.1);
-      color: white;
-      border: 0;
-      padding: 12px;
-      border-radius: 9px;
-      font-weight: 700;
-    }
-
-    .main {
-      margin-left: 250px;
-      padding: 30px 35px;
-      max-width: 1700px;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      margin-bottom: 30px;
-    }
-
-    .topbar h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 28px;
-      color: var(--green);
-      margin: 0 0 5px;
-    }
-
-    .topbar p {
-      margin: 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .date-label {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 15px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0,1fr));
-      gap: 16px;
-      margin-bottom: 25px;
-    }
-
-    .stat-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 21px;
-      box-shadow: var(--shadow);
-    }
-
-    .stat-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 17px;
-    }
-
-    .stat-name {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .stat-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      background: #edf4ee;
-      color: var(--green);
-      font-size: 16px;
-    }
-
-    .stat-value {
-      font-size: 25px;
-      font-weight: 800;
-      color: var(--green);
-      overflow-wrap: anywhere;
-    }
-
-    .stat-note {
-      color: var(--muted);
-      font-size: 10px;
-      margin-top: 6px;
-    }
-
-    .content-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      box-shadow: var(--shadow);
-      margin-bottom: 22px;
-      overflow: hidden;
-    }
-
-    .card-heading {
-      padding: 21px 23px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .card-heading h2 {
-      margin: 0;
-      color: var(--green);
-      font-size: 15px;
-    }
-
-    .card-heading p {
-      color: var(--muted);
-      font-size: 11px;
-      margin: 5px 0 0;
-    }
-
-    .table-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 760px;
-    }
-
-    th {
-      text-align: left;
-      padding: 14px 17px;
-      background: #fafbf8;
-      color: #849087;
-      font-size: 10px;
-      letter-spacing: .5px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 15px 17px;
-      border-top: 1px solid #f0f1ed;
-      font-size: 11px;
-      vertical-align: middle;
-    }
-
-    td strong {
-      color: var(--green);
-      font-size: 12px;
-    }
-
-    .muted { color: var(--muted); }
-
-    .status {
-      display: inline-block;
-      border-radius: 30px;
-      padding: 6px 9px;
-      font-size: 9px;
-      font-weight: 800;
-      background: #f0f2ef;
-      color: #68756b;
-      white-space: nowrap;
-    }
-
-    .status.pending {
-      color: #9b681f;
-      background: #fff4df;
-    }
-
-    .status.success {
-      color: #237348;
-      background: #e8f5ec;
-    }
-
-    .status.rejected {
-      color: #b33f3f;
-      background: #ffeded;
-    }
-
-    .action-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .action-group .btn {
-      padding: 8px 10px;
-      font-size: 10px;
-    }
-
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .search-input {
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 12px;
-      outline: none;
-      width: 220px;
-      font-size: 11px;
-    }
-
-    .search-input:focus { border-color: var(--green2); }
-
-    .empty-state {
-      text-align: center;
-      padding: 45px 20px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .loading {
-      padding: 35px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .mobile-menu {
-      display: none;
-      border: 0;
-      background: var(--green);
-      color: white;
-      border-radius: 9px;
-      padding: 10px 13px;
-    }
-
-    .toast {
-      position: fixed;
-      right: 25px;
-      bottom: 25px;
-      z-index: 99;
-      background: var(--green);
-      color: white;
-      padding: 14px 19px;
-      border-radius: 11px;
-      font-size: 12px;
-      box-shadow: var(--shadow);
-      max-width: 330px;
-    }
-
-    .toast.error { background: #a83d3d; }
-
-    @media(max-width:1100px) {
-      .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    }
-
-    @media(max-width:760px) {
-      .sidebar {
-        transform: translateX(-100%);
-        transition: .25s;
-      }
-
-      .sidebar.open { transform: translateX(0); }
-
-      .main {
-        margin-left: 0;
-        padding: 22px 15px;
-      }
-
-      .mobile-menu { display: inline-block; }
-
-      .topbar { align-items: flex-start; }
-      .topbar h1 { font-size: 23px; }
-      .date-label { display: none; }
-
-      .stats-grid { gap: 10px; }
-      .stat-card { padding: 15px; }
-      .stat-value { font-size: 20px; }
-
-      .card-heading {
-        padding: 17px;
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .toolbar { width: 100%; }
-      .search-input { width: 100%; }
-
-      .login-card { padding: 28px 23px; }
-    }
-
-    @media(max-width:380px) {
-      .stats-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123d2b">
+<title>Admin Dashboard | Nalika Trip</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+--green:#123d2b;
+--green2:#1c5940;
+--gold:#c9a45c;
+--cream:#f7f5ef;
+--white:#fff;
+--text:#26352d;
+--muted:#7b887f;
+--border:#e8ebe5;
+--red:#c84b4b;
+--shadow:0 12px 35px rgba(18,61,43,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--text);font-family:'DM Sans',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+#loginPage{
+min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+background:radial-gradient(circle at top right,rgba(201,164,92,.17),transparent 35%),linear-gradient(135deg,#0c2e20,#194d35)
+}
+.login-card{width:100%;max-width:420px;background:white;border-radius:24px;padding:38px;box-shadow:0 25px 70px rgba(0,0,0,.2)}
+.brand-mark{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--green);color:var(--gold);font-family:'Playfair Display',serif;font-size:25px;margin-bottom:24px}
+.login-card h1{font-family:'Playfair Display',serif;font-size:29px;margin:0 0 8px;color:var(--green)}
+.login-card p{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 28px}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+.field input{width:100%;padding:14px 15px;border:1px solid var(--border);border-radius:11px;outline:none;background:#fbfcfa;transition:.2s}
+.field input:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(28,89,64,.09)}
+.btn{border:0;border-radius:11px;padding:12px 17px;font-weight:700;transition:.2s}
+.btn-primary{background:var(--green);color:white}
+.btn-primary:hover{background:var(--green2)}
+.btn-gold{background:var(--gold);color:#26352d}
+.btn-danger{background:#fff0ef;color:var(--red)}
+.btn-light{background:#eef2ed;color:var(--green)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.login-submit{width:100%;margin-top:8px}
+.error-message{color:var(--red);font-size:12px;margin-top:14px;line-height:1.5}
+.login-footer{margin-top:28px;text-align:center;color:#a0aaa2;font-size:11px}
+
+#dashboardPage{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--green);color:white;padding:27px 18px;z-index:10;display:flex;flex-direction:column}
+.sidebar-brand{padding:0 12px 30px;border-bottom:1px solid rgba(255,255,255,.13)}
+.sidebar-brand strong{display:block;font-family:'Playfair Display',serif;font-size:23px;color:#e5c47e}
+.sidebar-brand span{display:block;font-size:10px;letter-spacing:2px;opacity:.65;margin-top:5px}
+.nav-title{font-size:10px;letter-spacing:1.5px;color:rgba(255,255,255,.48);padding:25px 12px 10px;font-weight:700}
+.nav-btn{width:100%;border:0;color:rgba(255,255,255,.75);background:transparent;text-align:left;padding:13px 14px;border-radius:10px;margin-bottom:5px;font-weight:600;font-size:13px}
+.nav-btn:hover,.nav-btn.active{color:white;background:rgba(255,255,255,.12)}
+.sidebar-bottom{margin-top:auto;padding:15px 10px 0;border-top:1px solid rgba(255,255,255,.13)}
+.admin-label{font-size:11px;color:rgba(255,255,255,.65);margin-bottom:12px;overflow-wrap:anywhere}
+.logout-btn{width:100%;background:rgba(255,255,255,.1);color:white;border:0;padding:12px;border-radius:9px;font-weight:700}
+.main{margin-left:250px;padding:30px 35px;max-width:1700px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+.topbar h1{font-family:'Playfair Display',serif;font-size:28px;color:var(--green);margin:0 0 5px}
+.topbar p{margin:0;font-size:12px;color:var(--muted)}
+.date-label{background:white;border:1px solid var(--border);border-radius:10px;padding:11px 15px;font-size:12px;color:var(--muted)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:25px}
+.stat-card{background:white;border:1px solid var(--border);border-radius:15px;padding:21px;box-shadow:var(--shadow)}
+.stat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:17px}
+.stat-name{font-size:11px;color:var(--muted);font-weight:600}
+.stat-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#edf4ee;color:var(--green);font-size:16px}
+.stat-value{font-size:25px;font-weight:800;color:var(--green);overflow-wrap:anywhere}
+.stat-note{color:var(--muted);font-size:10px;margin-top:6px}
+.content-card{background:white;border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden}
+.card-heading{padding:21px 23px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border)}
+.card-heading h2{margin:0;color:var(--green);font-size:15px}
+.card-heading p{color:var(--muted);font-size:11px;margin:5px 0 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;padding:14px 17px;background:#fafbf8;color:#849087;font-size:10px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+td{padding:15px 17px;border-top:1px solid #f0f1ed;font-size:11px;vertical-align:middle}
+td strong{color:var(--green);font-size:12px}
+.muted{color:var(--muted)}
+.status{display:inline-block;border-radius:30px;padding:6px 9px;font-size:9px;font-weight:800;background:#f0f2ef;color:#68756b;white-space:nowrap}
+.status.pending{color:#9b681f;background:#fff4df}
+.status.success{color:#237348;background:#e8f5ec}
+.status.rejected{color:#b33f3f;background:#ffeded}
+.action-group{display:flex;gap:6px;flex-wrap:wrap}
+.action-group .btn{padding:8px 10px;font-size:10px}
+.toolbar{display:flex;gap:10px;align-items:center}
+.search-input{border:1px solid var(--border);border-radius:9px;padding:10px 12px;outline:none;width:220px;font-size:11px}
+.search-input:focus{border-color:var(--green2)}
+.empty-state{text-align:center;padding:45px 20px;color:var(--muted);font-size:12px}
+.loading{padding:35px;text-align:center;color:var(--muted);font-size:12px}
+.section{display:none}
+.section.active{display:block}
+.mobile-menu{display:none;border:0;background:var(--green);color:white;border-radius:9px;padding:10px 13px}
+.toast{position:fixed;right:25px;bottom:25px;z-index:99;background:var(--green);color:white;padding:14px 19px;border-radius:11px;font-size:12px;box-shadow:var(--shadow);max-width:330px}
+.toast.error{background:#a83d3d}
+
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;padding:22px 15px}
+.mobile-menu{display:inline-block}
+.topbar{align-items:flex-start}
+.topbar h1{font-size:23px}
+.date-label{display:none}
+.stats-grid{gap:10px}
+.stat-card{padding:15px}
+.stat-value{font-size:20px}
+.card-heading{padding:17px;align-items:flex-start;flex-direction:column}
+.toolbar{width:100%}
+.search-input{width:100%}
+.login-card{padding:28px 23px}
+}
+@media(max-width:380px){.stats-grid{grid-template-columns:1fr}}
+</style>
 </head>
 
 <body>
 
-  <!-- LOGIN PAGE -->
-  <section id="loginPage">
-    <div class="login-card">
-      <div class="brand-mark">N</div>
-      <h1>Welcome Back</h1>
-      <p>Masuk ke panel administrator Nalika Trip untuk mengelola reservasi dan pembayaran perjalanan.</p>
-
-      <form id="loginForm">
-        <div class="field">
-          <label>USERNAME ADMIN</label>
-          <input id="username" type="text" placeholder="Masukkan username" autocomplete="username" required>
-        </div>
-
-        <div class="field">
-          <label>PASSWORD</label>
-          <input id="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
-        </div>
-
-        <button class="btn btn-primary login-submit" id="loginButton" type="submit">
-          Masuk Dashboard
-        </button>
-
-        <div id="loginError" class="error-message"></div>
-      </form>
-
-      <div class="login-footer">NALIKA TRIP MANAGEMENT SYSTEM · 2027</div>
-    </div>
-  </section>
-
-  <!-- DASHBOARD PAGE -->
-  <section id="dashboardPage" class="hidden">
-
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-brand">
-        <strong>Nalika Trip</strong>
-        <span>ADMIN MANAGEMENT</span>
-      </div>
-
-      <div class="nav-title">MENU UTAMA</div>
-
-      <button class="nav-btn active" data-section="overview">▦ &nbsp; Dashboard</button>
-      <button class="nav-btn" data-section="reservations">▤ &nbsp; Reservasi</button>
-      <button class="nav-btn" data-section="payments">◈ &nbsp; Pembayaran</button>
-
-      <div class="sidebar-bottom">
-        <div class="admin-label">Login sebagai<br><strong id="adminName">Administrator</strong></div>
-        <button class="logout-btn" id="logoutButton">↪ &nbsp; Keluar</button>
-      </div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <div style="display:flex;gap:12px;align-items:flex-start">
-          <button class="mobile-menu" id="mobileMenu">☰</button>
-          <div>
-            <h1 id="pageTitle">Dashboard</h1>
-            <p id="pageSubtitle">Ringkasan aktivitas Nalika Trip.</p>
-          </div>
-        </div>
-        <div class="date-label" id="todayDate"></div>
-      </header>
-
-      <!-- OVERVIEW -->
-      <section class="section active" id="overviewSection">
-
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-name">TOTAL RESERVASI</span>
-              <span class="stat-icon">▤</span>
-            </div>
-            <div class="stat-value" id="statReservations">0</div>
-            <div class="stat-note">Seluruh data reservasi</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-name">TOTAL PESERTA</span>
-              <span class="stat-icon">♙</span>
-            </div>
-            <div class="stat-value" id="statParticipants">0</div>
-            <div class="stat-note">Peserta terdaftar</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-name">TOTAL TAGIHAN</span>
-              <span class="stat-icon">Rp</span>
-            </div>
-            <div class="stat-value" id="statBilling">Rp0</div>
-            <div class="stat-note">Nilai seluruh reservasi</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-name">PEMBAYARAN TERVERIFIKASI</span>
-              <span class="stat-icon">✓</span>
-            </div>
-            <div class="stat-value" id="statPaid">Rp0</div>
-            <div class="stat-note">Total pembayaran yang disetujui</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-name">MENUNGGU VERIFIKASI</span>
-              <span class="stat-icon">◷</span>
-            </div>
-            <div class="stat-value" id="statPending">0</div>
-            <div class="stat-note">Transaksi pembayaran</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-name">NILAI MENUNGGU</span>
-              <span class="stat-icon">◈</span>
-            </div>
-            <div class="stat-value" id="statPendingValue">Rp0</div>
-            <div class="stat-note">Pembayaran belum diverifikasi</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-name">SISA TAGIHAN</span>
-              <span class="stat-icon">◷</span>
-            </div>
-            <div class="stat-value" id="statRemaining">Rp0</div>
-            <div class="stat-note">Akumulasi tagihan belum lunas</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-top">
-              <span class="stat-name">RESERVASI MENUNGGU</span>
-              <span class="stat-icon">!</span>
-            </div>
-            <div class="stat-value" id="statReservationPending">0</div>
-            <div class="stat-note">Menunggu konfirmasi</div>
-          </div>
-        </div>
-
-        <div class="content-card">
-          <div class="card-heading">
-            <div>
-              <h2>Reservasi Terbaru</h2>
-              <p>Data reservasi yang masuk ke sistem.</p>
-            </div>
-            <button class="btn btn-light" onclick="showSection('reservations')">Lihat Semua</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID Reservasi</th>
-                  <th>Nama Ketua</th>
-                  <th>Tanggal</th>
-                  <th>Peserta</th>
-                  <th>Total Tagihan</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="recentReservations">
-                <tr><td colspan="6" class="loading">Memuat data...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- RESERVATIONS -->
-      <section class="section" id="reservationsSection">
-        <div class="content-card">
-          <div class="card-heading">
-            <div>
-              <h2>Data Reservasi</h2>
-              <p>Seluruh reservasi yang tercatat dalam sistem.</p>
-            </div>
-            <div class="toolbar">
-              <input class="search-input" id="reservationSearch" placeholder="Cari nama / ID reservasi...">
-              <button class="btn btn-light" onclick="loadReservations()">↻</button>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID Reservasi</th>
-                  <th>Tanggal</th>
-                  <th>Nama Ketua</th>
-                  <th>WhatsApp</th>
-                  <th>Peserta</th>
-                  <th>Total Tagihan</th>
-                  <th>Terbayar</th>
-                  <th>Sisa</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="reservationTable">
-                <tr><td colspan="9" class="loading">Memuat data...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- PAYMENTS -->
-      <section class="section" id="paymentsSection">
-        <div class="content-card">
-          <div class="card-heading">
-            <div>
-              <h2>Data Pembayaran</h2>
-              <p>Periksa bukti pembayaran dan lakukan verifikasi transaksi.</p>
-            </div>
-            <div class="toolbar">
-              <input class="search-input" id="paymentSearch" placeholder="Cari ID / nama / status...">
-              <button class="btn btn-light" onclick="loadPayments()">↻</button>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID Pembayaran</th>
-                  <th>ID Reservasi</th>
-                  <th>Nama Ketua</th>
-                  <th>Tanggal</th>
-                  <th>Jenis</th>
-                  <th>Metode</th>
-                  <th>Jumlah</th>
-                  <th>Bukti</th>
-                  <th>Status</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="paymentTable">
-                <tr><td colspan="10" class="loading">Memuat data...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  </section>
-
-  <div id="toast" class="toast hidden"></div>
-
-  <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwycFZVHXUCRmcaTkMWHzl07nEanQ4pZ0KhT2Ukr-w6rgfGB9u2FiIjaJ03vtkwJuBd/exec";
-
-    const TOKEN_KEY = "nalika_admin_token";
-    const USER_KEY = "nalika_admin_username";
-
-    let adminToken = sessionStorage.getItem(TOKEN_KEY) || "";
-    let adminUsername = sessionStorage.getItem(USER_KEY) || "";
-
-    let reservations = [];
-    let payments = [];
-    let dashboardData = {};
-
-    const $ = id => document.getElementById(id);
-
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[char]);
-    }
-
-    function rupiah(value) {
-      const number = Number(value || 0);
-      return "Rp" + number.toLocaleString("id-ID");
-    }
-
-    function formatDate(value) {
-      if (!value) return "-";
-      const date = new Date(value);
-      if (isNaN(date.getTime())) return String(value);
-      return date.toLocaleDateString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
-      });
-    }
-
-    function getValue(object, ...keys) {
-      for (const key of keys) {
-        if (object && object[key] !== undefined && object[key] !== null) {
-          return object[key];
-        }
-      }
-      return 0;
-    }
-
-    function statusClass(status) {
-      const value = String(status || "").toUpperCase();
-
-      if (
-        value.includes("TERVERIFIKASI") ||
-        value.includes("DIKONFIRMASI") ||
-        value.includes("LUNAS") ||
-        value.includes("SELESAI")
-      ) return "success";
-
-      if (
-        value.includes("DITOLAK") ||
-        value.includes("DIBATALKAN")
-      ) return "rejected";
-
-      if (
-        value.includes("MENUNGGU") ||
-        value.includes("PENDING")
-      ) return "pending";
-
-      return "";
-    }
-
-    function showToast(message, isError = false) {
-      const toast = $("toast");
-      toast.textContent = message;
-      toast.className = "toast" + (isError ? " error" : "");
-      toast.classList.remove("hidden");
-
-      setTimeout(() => toast.classList.add("hidden"), 3500);
-    }
-
-    async function api(action, extra = {}) {
-      const payload = {
-        action,
-        ...extra
-      };
-
-      if (adminToken && !payload.token) {
-        payload.token = adminToken;
-      }
-
-      const response = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
-
-      const text = await response.text();
-
-      let result;
-      try {
-        result = JSON.parse(text);
-      } catch (error) {
-        throw new Error("Respons server tidak valid. Periksa deployment Apps Script.");
-      }
-
-      if (!response.ok || result.success === false) {
-        throw new Error(result.message || "Permintaan gagal diproses.");
-      }
-
-      return result;
-    }
-
-    function showLogin() {
-      $("loginPage").classList.remove("hidden");
-      $("dashboardPage").classList.add("hidden");
-    }
-
-    function showDashboard() {
-      $("loginPage").classList.add("hidden");
-      $("dashboardPage").classList.remove("hidden");
-      $("adminName").textContent = adminUsername || "Administrator";
-      $("todayDate").textContent = new Date().toLocaleDateString("id-ID", {
-        weekday: "long",
-        day: "2-digit",
-        month: "long",
-        year: "numeric"
-      });
-    }
-
-    function saveSession(token, username) {
-      adminToken = token;
-      adminUsername = username;
-
-      sessionStorage.setItem(TOKEN_KEY, token);
-      sessionStorage.setItem(USER_KEY, username);
-    }
-
-    function clearSession() {
-      adminToken = "";
-      adminUsername = "";
-
-      sessionStorage.removeItem(TOKEN_KEY);
-      sessionStorage.removeItem(USER_KEY);
-    }
-
-    // LOGIN
-    $("loginForm").addEventListener("submit", async event => {
-      event.preventDefault();
-
-      const username = $("username").value.trim();
-      const password = $("password").value;
-      const button = $("loginButton");
-
-      $("loginError").textContent = "";
-      button.disabled = true;
-      button.textContent = "Memeriksa akun...";
-
-      try {
-        const result = await api("admin_login", {
-          username,
-          password
-        });
-
-        if (!result.token) {
-          throw new Error("Token login tidak ditemukan dari server.");
-        }
-
-        saveSession(result.token, result.username || username);
-        $("password").value = "";
-
-        showDashboard();
-        await loadAllData();
-
-        showToast("Login berhasil. Selamat datang!");
-      } catch (error) {
-        $("loginError").textContent = error.message;
-      } finally {
-        button.disabled = false;
-        button.textContent = "Masuk Dashboard";
-      }
-    });
-
-    // LOGOUT
-    $("logoutButton").addEventListener("click", async () => {
-      try {
-        await api("admin_logout");
-      } catch (error) {
-        console.warn(error);
-      }
-
-      clearSession();
-      showLogin();
-      showToast("Anda telah keluar dari dashboard.");
-    });
-
-    // NAVIGATION
-    document.querySelectorAll(".nav-btn").forEach(button => {
-      button.addEventListener("click", () => {
-        showSection(button.dataset.section);
-        $("sidebar").classList.remove("open");
-      });
-    });
-
-    $("mobileMenu").addEventListener("click", () => {
-      $("sidebar").classList.toggle("open");
-    });
-
-    function showSection(name) {
-      document.querySelectorAll(".section").forEach(section => {
-        section.classList.remove("active");
-      });
-
-      document.querySelectorAll(".nav-btn").forEach(button => {
-        button.classList.toggle("active", button.dataset.section === name);
-      });
-
-      $(name + "Section").classList.add("active");
-
-      const titles = {
-        overview: ["Dashboard", "Ringkasan aktivitas Nalika Trip."],
-        reservations: ["Data Reservasi", "Kelola dan pantau seluruh reservasi."],
-        payments: ["Data Pembayaran", "Verifikasi transaksi pembayaran peserta."]
-      };
-
-      $("pageTitle").textContent = titles[name][0];
-      $("pageSubtitle").textContent = titles[name][1];
-
-      if (name === "reservations") loadReservations();
-      if (name === "payments") loadPayments();
-    }
-
-    // LOAD DATA
-    async function loadAllData() {
-      try {
-        await Promise.all([
-          loadDashboard(),
-          loadReservations(),
-          loadPayments()
-        ]);
-      } catch (error) {
-        showToast(error.message, true);
-      }
-    }
-
-    async function loadDashboard() {
-      const result = await api("admin_dashboard");
-      dashboardData = result.data || result.dashboard || result;
-
-      const stats = dashboardData.stats || dashboardData;
-
-      $("statReservations").textContent = Number(getValue(
-        stats, "total_reservasi", "totalReservations", "jumlah_reservasi"
-      )).toLocaleString("id-ID");
-
-      $("statParticipants").textContent = Number(getValue(
-        stats, "total_peserta", "totalParticipants", "jumlah_peserta"
-      )).toLocaleString("id-ID");
-
-      $("statBilling").textContent = rupiah(getValue(
-        stats, "total_tagihan", "totalBilling"
-      ));
-
-      $("statPaid").textContent = rupiah(getValue(
-        stats, "total_terverifikasi", "total_dibayar", "totalPaid"
-      ));
-
-      $("statPending").textContent = Number(getValue(
-        stats, "pembayaran_menunggu", "total_menunggu_verifikasi", "pending_payments"
-      )).toLocaleString("id-ID");
-
-      $("statPendingValue").textContent = rupiah(getValue(
-        stats, "nilai_menunggu", "total_pembayaran_pending", "pending_value"
-      ));
-
-      $("statRemaining").textContent = rupiah(getValue(
-        stats, "sisa_tagihan", "total_sisa_tagihan", "remaining"
-      ));
-
-      $("statReservationPending").textContent = Number(getValue(
-        stats, "reservasi_menunggu", "total_reservasi_menunggu", "pending_reservations"
-      )).toLocaleString("id-ID");
-
-      const recent = getValue(
-        dashboardData,
-        "recent_reservations",
-        "reservasi_terbaru",
-        "recentReservations"
-      );
-
-      if (Array.isArray(recent)) {
-        renderRecentReservations(recent);
-      } else {
-        renderRecentReservations(reservations.slice(0, 10));
-      }
-    }
-
-    async function loadReservations() {
-      $("reservationTable").innerHTML =
-        '<tr><td colspan="9" class="loading">Memuat data reservasi...</td></tr>';
-
-      try {
-        const result = await api("admin_reservations");
-        reservations = result.data || result.reservations || result.reservasi || [];
-
-        if (!Array.isArray(reservations)) reservations = [];
-
-        renderReservations();
-        renderRecentReservations(reservations.slice(0, 10));
-      } catch (error) {
-        $("reservationTable").innerHTML =
-          `<tr><td colspan="9" class="empty-state">${escapeHTML(error.message)}</td></tr>`;
-        throw error;
-      }
-    }
-
-    async function loadPayments() {
-      $("paymentTable").innerHTML =
-        '<tr><td colspan="10" class="loading">Memuat data pembayaran...</td></tr>';
-
-      try {
-        const result = await api("admin_payments");
-        payments = result.data || result.payments || result.pembayaran || [];
-
-        if (!Array.isArray(payments)) payments = [];
-
-        renderPayments();
-      } catch (error) {
-        $("paymentTable").innerHTML =
-          `<tr><td colspan="10" class="empty-state">${escapeHTML(error.message)}</td></tr>`;
-        throw error;
-      }
-    }
-
-    // RESERVATION TABLE
-    function renderRecentReservations(data) {
-      const target = $("recentReservations");
-
-      if (!Array.isArray(data) || data.length === 0) {
-        target.innerHTML =
-          '<tr><td colspan="6" class="empty-state">Belum ada reservasi.</td></tr>';
-        return;
-      }
-
-      target.innerHTML = data.slice(0, 10).map(item => {
-        const id = getValue(item, "id_reservasi", "idReservasi");
-        const name = getValue(item, "nama_ketua", "namaKetua");
-        const date = getValue(item, "tanggal", "tanggal_reservasi");
-        const count = getValue(item, "jumlah_peserta", "jumlahPeserta");
-        const total = getValue(item, "total_tagihan", "totalTagihan");
-        const status = getValue(item, "status_reservasi", "statusReservasi");
-
-        return `
-          <tr>
-            <td><strong>${escapeHTML(id)}</strong></td>
-            <td>${escapeHTML(name)}</td>
-            <td>${escapeHTML(formatDate(date))}</td>
-            <td>${escapeHTML(count)}</td>
-            <td>${escapeHTML(rupiah(total))}</td>
-            <td><span class="status ${statusClass(status)}">${escapeHTML(status || "-")}</span></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function renderReservations() {
-      const keyword = $("reservationSearch").value.toLowerCase().trim();
-
-      const filtered = reservations.filter(item => {
-        const text = [
-          getValue(item, "id_reservasi", "idReservasi"),
-          getValue(item, "nama_ketua", "namaKetua"),
-          getValue(item, "no_wa", "noWa")
-        ].join(" ").toLowerCase();
-
-        return text.includes(keyword);
-      });
-
-      if (!filtered.length) {
-        $("reservationTable").innerHTML =
-          '<tr><td colspan="9" class="empty-state">Data reservasi tidak ditemukan.</td></tr>';
-        return;
-      }
-
-      $("reservationTable").innerHTML = filtered.map(item => {
-        const id = getValue(item, "id_reservasi", "idReservasi");
-        const date = getValue(item, "tanggal", "tanggal_reservasi");
-        const name = getValue(item, "nama_ketua", "namaKetua");
-        const phone = getValue(item, "no_wa", "noWa");
-        const count = getValue(item, "jumlah_peserta", "jumlahPeserta");
-        const total = getValue(item, "total_tagihan", "totalTagihan");
-        const paid = getValue(item, "total_dibayar", "totalDibayar");
-        const remaining = getValue(item, "sisa_tagihan", "sisaTagihan");
-        const status = getValue(item, "status_reservasi", "statusReservasi");
-
-        return `
-          <tr>
-            <td><strong>${escapeHTML(id)}</strong></td>
-            <td>${escapeHTML(formatDate(date))}</td>
-            <td>${escapeHTML(name)}</td>
-            <td>${escapeHTML(phone)}</td>
-            <td>${escapeHTML(count)}</td>
-            <td>${escapeHTML(rupiah(total))}</td>
-            <td>${escapeHTML(rupiah(paid))}</td>
-            <td>${escapeHTML(rupiah(remaining))}</td>
-            <td><span class="status ${statusClass(status)}">${escapeHTML(status || "-")}</span></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    $("reservationSearch").addEventListener("input", renderReservations);
-
-    // PAYMENT TABLE
-    function renderPayments() {
-      const keyword = $("paymentSearch").value.toLowerCase().trim();
-
-      const filtered = payments.filter(item => {
-        const text = [
-          getValue(item, "id_pembayaran", "idPembayaran"),
-          getValue(item, "id_reservasi", "idReservasi"),
-          getValue(item, "nama_ketua", "namaKetua"),
-          getValue(item, "status")
-        ].join(" ").toLowerCase();
-
-        return text.includes(keyword);
-      });
-
-      if (!filtered.length) {
-        $("paymentTable").innerHTML =
-          '<tr><td colspan="10" class="empty-state">Belum ada data pembayaran.</td></tr>';
-        return;
-      }
-
-      $("paymentTable").innerHTML = filtered.map(item => {
-        const id = getValue(item, "id_pembayaran", "idPembayaran");
-        const reservationId = getValue(item, "id_reservasi", "idReservasi");
-        const name = getValue(item, "nama_ketua", "namaKetua");
-        const date = getValue(item, "tanggal", "tanggal_pembayaran");
-        const type = getValue(item, "jenis_pembayaran", "jenisPembayaran");
-        const method = getValue(item, "metode_pembayaran", "metodePembayaran");
-        const amount = getValue(item, "jumlah_pembayaran", "jumlahBayar");
-        const proof = getValue(item, "bukti_pembayaran", "bukti");
-        const status = getValue(item, "status");
-
-        const proofButton = proof
-          ? `<button class="btn btn-light" onclick="openProof('${escapeHTML(proof)}')">Lihat Bukti</button>`
-          : `<span class="muted">Tidak ada</span>`;
-
-        let actions = '<span class="muted">Selesai</span>';
-
-        if (String(status).toUpperCase().includes("MENUNGGU")) {
-          actions = `
-            <div class="action-group">
-              <button class="btn btn-gold" onclick="verifyPayment('${escapeHTML(id)}','TERVERIFIKASI')">Setujui</button>
-              <button class="btn btn-danger" onclick="verifyPayment('${escapeHTML(id)}','DITOLAK')">Tolak</button>
-            </div>
-          `;
-        }
-
-        return `
-          <tr>
-            <td><strong>${escapeHTML(id)}</strong></td>
-            <td>${escapeHTML(reservationId)}</td>
-            <td>${escapeHTML(name || "-")}</td>
-            <td>${escapeHTML(formatDate(date))}</td>
-            <td>${escapeHTML(type)}</td>
-            <td>${escapeHTML(method)}</td>
-            <td><strong>${escapeHTML(rupiah(amount))}</strong></td>
-            <td>${proofButton}</td>
-            <td><span class="status ${statusClass(status)}">${escapeHTML(status || "-")}</span></td>
-            <td>${actions}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    $("paymentSearch").addEventListener("input", renderPayments);
-
-    function openProof(url) {
-      if (!url) return;
-      try {
-        const parsed = new URL(url);
-        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-          throw new Error("Alamat bukti tidak valid.");
-        }
-        window.open(parsed.href, "_blank", "noopener,noreferrer");
-      } catch (error) {
-        showToast("Link bukti pembayaran tidak valid.", true);
-      }
-    }
-
-    // PAYMENT VERIFICATION
-    async function verifyPayment(id, decision) {
-      const isApprove = decision === "TERVERIFIKASI";
-
-      const confirmation = isApprove
-        ? "Setujui pembayaran ini? Pastikan bukti pembayaran sudah diperiksa."
-        : "Tolak pembayaran ini?";
-
-      if (!confirm(confirmation)) return;
-
-      try {
-        const result = await api("admin_verify_payment", {
-          id_pembayaran: id,
-          keputusan: decision,
-          catatan: ""
-        });
-
-        showToast(result.message || "Status pembayaran berhasil diperbarui.");
-
-        await Promise.all([
-          loadPayments(),
-          loadReservations(),
-          loadDashboard()
-        ]);
-      } catch (error) {
-        showToast(error.message, true);
-      }
-    }
-
-    // SESSION CHECK
-    async function restoreSession() {
-      if (!adminToken) {
-        showLogin();
-        return;
-      }
-
-      try {
-        const result = await api("admin_dashboard");
-
-        adminUsername = sessionStorage.getItem(USER_KEY) || "Administrator";
-
-        showDashboard();
-
-        dashboardData = result.data || result.dashboard || result;
-        await loadAllData();
-      } catch (error) {
-        clearSession();
-        showLogin();
-      }
-    }
-
-    // INITIALIZATION
-    restoreSession();
-  </script>
+<section id="loginPage">
+<div class="login-card">
+<div class="brand-mark">N</div>
+<h1>Welcome Back</h1>
+<p>Masuk ke panel administrator Nalika Trip untuk mengelola reservasi dan pembayaran perjalanan.</p>
+
+<form id="loginForm">
+<div class="field">
+<label>USERNAME ADMIN</label>
+<input id="username" type="text" placeholder="Masukkan username" autocomplete="username" required>
+</div>
+<div class="field">
+<label>PASSWORD</label>
+<input id="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+</div>
+<button class="btn btn-primary login-submit" id="loginButton" type="submit">Masuk Dashboard</button>
+<div id="loginError" class="error-message"></div>
+</form>
+<div class="login-footer">NALIKA TRIP MANAGEMENT SYSTEM · 2027</div>
+</div>
+</section>
+
+<section id="dashboardPage" class="hidden">
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-brand">
+<strong>Nalika Trip</strong>
+<span>ADMIN MANAGEMENT</span>
+</div>
+<div class="nav-title">MENU UTAMA</div>
+<button class="nav-btn active" data-section="overview">▦ &nbsp; Dashboard</button>
+<button class="nav-btn" data-section="reservations">▤ &nbsp; Reservasi</button>
+<button class="nav-btn" data-section="payments">◈ &nbsp; Pembayaran</button>
+<div class="sidebar-bottom">
+<div class="admin-label">Login sebagai<br><strong id="adminName">Administrator</strong></div>
+<button class="logout-btn" id="logoutButton">↪ &nbsp; Keluar</button>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div style="display:flex;gap:12px;align-items:flex-start">
+<button class="mobile-menu" id="mobileMenu">☰</button>
+<div>
+<h1 id="pageTitle">Dashboard</h1>
+<p id="pageSubtitle">Ringkasan aktivitas Nalika Trip.</p>
+</div>
+</div>
+<div class="date-label" id="todayDate"></div>
+</header>
+
+<section class="section active" id="overviewSection">
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-top"><span class="stat-name">TOTAL RESERVASI</span><span class="stat-icon">▤</span></div><div class="stat-value" id="statReservations">0</div><div class="stat-note">Seluruh data reservasi</div></div>
+<div class="stat-card"><div class="stat-top"><span class="stat-name">TOTAL PESERTA</span><span class="stat-icon">♙</span></div><div class="stat-value" id="statParticipants">0</div><div class="stat-note">Peserta terdaftar</div></div>
+<div class="stat-card"><div class="stat-top"><span class="stat-name">TOTAL TAGIHAN</span><span class="stat-icon">Rp</span></div><div class="stat-value" id="statBilling">Rp0</div><div class="stat-note">Nilai seluruh reservasi</div></div>
+<div class="stat-card"><div class="stat-top"><span class="stat-name">PEMBAYARAN TERVERIFIKASI</span><span class="stat-icon">✓</span></div><div class="stat-value" id="statPaid">Rp0</div><div class="stat-note">Total pembayaran yang disetujui</div></div>
+<div class="stat-card"><div class="stat-top"><span class="stat-name">MENUNGGU VERIFIKASI</span><span class="stat-icon">◷</span></div><div class="stat-value" id="statPending">0</div><div class="stat-note">Transaksi pembayaran</div></div>
+<div class="stat-card"><div class="stat-top"><span class="stat-name">NILAI MENUNGGU</span><span class="stat-icon">◈</span></div><div class="stat-value" id="statPendingValue">Rp0</div><div class="stat-note">Pembayaran belum diverifikasi</div></div>
+<div class="stat-card"><div class="stat-top"><span class="stat-name">SISA TAGIHAN</span><span class="stat-icon">◷</span></div><div class="stat-value" id="statRemaining">Rp0</div><div class="stat-note">Akumulasi tagihan belum lunas</div></div>
+<div class="stat-card"><div class="stat-top"><span class="stat-name">RESERVASI MENUNGGU</span><span class="stat-icon">!</span></div><div class="stat-value" id="statReservationPending">0</div><div class="stat-note">Menunggu konfirmasi</div></div>
+</div>
+
+<div class="content-card">
+<div class="card-heading">
+<div><h2>Reservasi Terbaru</h2><p>Data reservasi yang masuk ke sistem.</p></div>
+<button class="btn btn-light" onclick="showSection('reservations')">Lihat Semua</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID Reservasi</th><th>Nama Ketua</th><th>Tanggal</th><th>Peserta</th><th>Total Tagihan</th><th>Status</th></tr></thead>
+<tbody id="recentReservations"><tr><td colspan="6" class="loading">Memuat data...</td></tr></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="section" id="reservationsSection">
+<div class="content-card">
+<div class="card-heading">
+<div><h2>Data Reservasi</h2><p>Seluruh reservasi yang tercatat dalam sistem.</p></div>
+<div class="toolbar">
+<input class="search-input" id="reservationSearch" placeholder="Cari nama / ID reservasi...">
+<button class="btn btn-light" onclick="loadReservations()">↻</button>
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID Reservasi</th><th>Tanggal</th><th>Nama Ketua</th><th>WhatsApp</th><th>Peserta</th><th>Total Tagihan</th><th>Terbayar</th><th>Sisa</th><th>Status</th></tr></thead>
+<tbody id="reservationTable"><tr><td colspan="9" class="loading">Memuat data...</td></tr></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="section" id="paymentsSection">
+<div class="content-card">
+<div class="card-heading">
+<div><h2>Data Pembayaran</h2><p>Periksa bukti pembayaran dan lakukan verifikasi transaksi.</p></div>
+<div class="toolbar">
+<input class="search-input" id="paymentSearch" placeholder="Cari ID / nama / status...">
+<button class="btn btn-light" onclick="loadPayments()">↻</button>
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID Pembayaran</th><th>ID Reservasi</th><th>Nama Ketua</th><th>Tanggal</th><th>Jenis</th><th>Metode</th><th>Jumlah</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody id="paymentTable"><tr><td colspan="10" class="loading">Memuat data...</td></tr></tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+</section>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwycFZVHXUCRmcaTkMWHzl07nEanQ4pZ0KhT2Ukr-w6rgfGB9u2FiIjaJ03vtkwJuBd/exec";
+
+const TOKEN_KEY = "nalika_admin_token";
+const USER_KEY = "nalika_admin_username";
+
+/*
+ * PERBAIKAN SESSION:
+ * localStorage membuat token tetap tersimpan setelah browser ditutup.
+ */
+let adminToken = localStorage.getItem(TOKEN_KEY) || "";
+let adminUsername = localStorage.getItem(USER_KEY) || "";
+
+let reservations = [];
+let payments = [];
+let dashboardData = {};
+let restoreInProgress = false;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+return String(value ?? "").replace(/[&<>"']/g, char => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[char]);
+}
+
+function rupiah(value) {
+return "Rp" + Number(value || 0).toLocaleString("id-ID");
+}
+
+function formatDate(value) {
+if (!value) return "-";
+const date = new Date(value);
+if (isNaN(date.getTime())) return String(value);
+return date.toLocaleDateString("id-ID",{
+day:"2-digit",month:"short",year:"numeric"
+});
+}
+
+function getValue(object,...keys) {
+for (const key of keys) {
+if (object && object[key] !== undefined && object[key] !== null) return object[key];
+}
+return 0;
+}
+
+function statusClass(status) {
+const value = String(status || "").toUpperCase();
+if (value.includes("TERVERIFIKASI") || value.includes("DIKONFIRMASI") || value.includes("LUNAS") || value.includes("SELESAI")) return "success";
+if (value.includes("DITOLAK") || value.includes("DIBATALKAN")) return "rejected";
+if (value.includes("MENUNGGU") || value.includes("PENDING")) return "pending";
+return "";
+}
+
+function showToast(message,isError=false) {
+const toast = $("toast");
+toast.textContent = message;
+toast.className = "toast" + (isError ? " error" : "");
+toast.classList.remove("hidden");
+setTimeout(()=>toast.classList.add("hidden"),3500);
+}
+
+/*
+ * API REQUEST
+ */
+async function api(action,extra={}) {
+const payload = {action,...extra};
+
+if (adminToken && !payload.token) payload.token = adminToken;
+
+let response;
+
+try {
+response = await fetch(API_URL,{
+method:"POST",
+body:JSON.stringify(payload)
+});
+} catch(error) {
+throw new Error("Tidak dapat terhubung ke server. Periksa koneksi internet.");
+}
+
+const responseText = await response.text();
+
+let result;
+
+try {
+result = JSON.parse(responseText);
+} catch(error) {
+throw new Error("Respons server tidak valid. Periksa deployment Apps Script.");
+}
+
+if (!response.ok || result.success === false) {
+const message = result.message || "Permintaan gagal diproses.";
+const error = new Error(message);
+error.serverRejected = result.success === false;
+error.response = result;
+throw error;
+}
+
+return result;
+}
+
+/*
+ * PENYIMPANAN SESSION
+ */
+function saveSession(token,username) {
+adminToken = token;
+adminUsername = username;
+
+localStorage.setItem(TOKEN_KEY,token);
+localStorage.setItem(USER_KEY,username);
+}
+
+function clearSession() {
+adminToken = "";
+adminUsername = "";
+
+localStorage.removeItem(TOKEN_KEY);
+localStorage.removeItem(USER_KEY);
+}
+
+function showLogin() {
+$("loginPage").classList.remove("hidden");
+$("dashboardPage").classList.add("hidden");
+}
+
+function showDashboard() {
+$("loginPage").classList.add("hidden");
+$("dashboardPage").classList.remove("hidden");
+
+$("adminName").textContent = adminUsername || "Administrator";
+
+$("todayDate").textContent = new Date().toLocaleDateString("id-ID",{
+weekday:"long",day:"2-digit",month:"long",year:"numeric"
+});
+}
+
+/*
+ * LOGIN
+ */
+$("loginForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+const username = $("username").value.trim();
+const password = $("password").value;
+const button = $("loginButton");
+
+$("loginError").textContent = "";
+button.disabled = true;
+button.textContent = "Memeriksa akun...";
+
+try {
+const result = await api("admin_login",{username,password});
+
+if (!result.token) throw new Error("Token login tidak ditemukan dari server.");
+
+saveSession(result.token,result.username || username);
+$("password").value = "";
+
+showDashboard();
+await loadAllData();
+
+showToast("Login berhasil. Selamat datang!");
+} catch(error) {
+$("loginError").textContent = error.message;
+} finally {
+button.disabled = false;
+button.textContent = "Masuk Dashboard";
+}
+});
+
+/*
+ * LOGOUT
+ */
+$("logoutButton").addEventListener("click",async()=>{
+const oldToken = adminToken;
+
+try {
+await api("admin_logout");
+} catch(error) {
+console.warn("Logout server:",error);
+}
+
+clearSession();
+showLogin();
+showToast("Anda telah keluar dari dashboard.");
+});
+
+/*
+ * NAVIGATION
+ */
+document.querySelectorAll(".nav-btn").forEach(button=>{
+button.addEventListener("click",()=>{
+showSection(button.dataset.section);
+$("sidebar").classList.remove("open");
+});
+});
+
+$("mobileMenu").addEventListener("click",()=>{
+$("sidebar").classList.toggle("open");
+});
+
+function showSection(name) {
+document.querySelectorAll(".section").forEach(section=>section.classList.remove("active"));
+
+document.querySelectorAll(".nav-btn").forEach(button=>{
+button.classList.toggle("active",button.dataset.section===name);
+});
+
+$(name+"Section").classList.add("active");
+
+const titles = {
+overview:["Dashboard","Ringkasan aktivitas Nalika Trip."],
+reservations:["Data Reservasi","Kelola dan pantau seluruh reservasi."],
+payments:["Data Pembayaran","Verifikasi transaksi pembayaran peserta."]
+};
+
+$("pageTitle").textContent = titles[name][0];
+$("pageSubtitle").textContent = titles[name][1];
+
+if(name==="reservations") loadReservations();
+if(name==="payments") loadPayments();
+}
+
+/*
+ * LOAD ALL DATA
+ */
+async function loadAllData() {
+const results = await Promise.allSettled([
+loadDashboard(),
+loadReservations(),
+loadPayments()
+]);
+
+const failed = results.filter(item=>item.status==="rejected");
+
+if(failed.length) {
+showToast("Sebagian data gagal dimuat. Coba tekan tombol muat ulang.",true);
+}
+}
+
+async function loadDashboard() {
+const result = await api("admin_dashboard");
+dashboardData = result.data || result.dashboard || result;
+
+const stats = dashboardData.stats || dashboardData;
+
+$("statReservations").textContent = Number(getValue(stats,"total_reservasi","totalReservations","jumlah_reservasi")).toLocaleString("id-ID");
+$("statParticipants").textContent = Number(getValue(stats,"total_peserta","totalParticipants","jumlah_peserta")).toLocaleString("id-ID");
+$("statBilling").textContent = rupiah(getValue(stats,"total_tagihan","totalBilling"));
+$("statPaid").textContent = rupiah(getValue(stats,"total_terverifikasi","total_dibayar","totalPaid"));
+$("statPending").textContent = Number(getValue(stats,"pembayaran_menunggu","total_menunggu_verifikasi","pending_payments")).toLocaleString("id-ID");
+$("statPendingValue").textContent = rupiah(getValue(stats,"nilai_menunggu","total_pembayaran_pending","pending_value"));
+$("statRemaining").textContent = rupiah(getValue(stats,"sisa_tagihan","total_sisa_tagihan","remaining"));
+$("statReservationPending").textContent = Number(getValue(stats,"reservasi_menunggu","total_reservasi_menunggu","pending_reservations")).toLocaleString("id-ID");
+
+const recent = getValue(dashboardData,"recent_reservations","reservasi_terbaru","recentReservations");
+
+if(Array.isArray(recent)) renderRecentReservations(recent);
+else renderRecentReservations(reservations.slice(0,10));
+}
+
+async function loadReservations() {
+$("reservationTable").innerHTML='<tr><td colspan="9" class="loading">Memuat data reservasi...</td></tr>';
+
+try {
+const result = await api("admin_reservations");
+reservations = result.data || result.reservations || result.reservasi || [];
+
+if(!Array.isArray(reservations)) reservations=[];
+
+renderReservations();
+renderRecentReservations(reservations.slice(0,10));
+} catch(error) {
+$("reservationTable").innerHTML=`<tr><td colspan="9" class="empty-state">${escapeHTML(error.message)}</td></tr>`;
+throw error;
+}
+}
+
+async function loadPayments() {
+$("paymentTable").innerHTML='<tr><td colspan="10" class="loading">Memuat data pembayaran...</td></tr>';
+
+try {
+const result = await api("admin_payments");
+payments = result.data || result.payments || result.pembayaran || [];
+
+if(!Array.isArray(payments)) payments=[];
+
+renderPayments();
+} catch(error) {
+$("paymentTable").innerHTML=`<tr><td colspan="10" class="empty-state">${escapeHTML(error.message)}</td></tr>`;
+throw error;
+}
+}
+
+/*
+ * RECENT RESERVATIONS
+ */
+function renderRecentReservations(data) {
+const target = $("recentReservations");
+
+if(!Array.isArray(data)||data.length===0) {
+target.innerHTML='<tr><td colspan="6" class="empty-state">Belum ada reservasi.</td></tr>';
+return;
+}
+
+target.innerHTML=data.slice(0,10).map(item=>{
+const id=getValue(item,"id_reservasi","idReservasi");
+const name=getValue(item,"nama_ketua","namaKetua");
+const date=getValue(item,"tanggal","tanggal_reservasi");
+const count=getValue(item,"jumlah_peserta","jumlahPeserta");
+const total=getValue(item,"total_tagihan","totalTagihan");
+const status=getValue(item,"status_reservasi","statusReservasi");
+
+return `
+<tr>
+<td><strong>${escapeHTML(id)}</strong></td>
+<td>${escapeHTML(name)}</td>
+<td>${escapeHTML(formatDate(date))}</td>
+<td>${escapeHTML(count)}</td>
+<td>${escapeHTML(rupiah(total))}</td>
+<td><span class="status ${statusClass(status)}">${escapeHTML(status||"-")}</span></td>
+</tr>`;
+}).join("");
+}
+
+/*
+ * RESERVATION TABLE
+ */
+function renderReservations() {
+const keyword=$("reservationSearch").value.toLowerCase().trim();
+
+const filtered=reservations.filter(item=>{
+const text=[
+getValue(item,"id_reservasi","idReservasi"),
+getValue(item,"nama_ketua","namaKetua"),
+getValue(item,"no_wa","noWa")
+].join(" ").toLowerCase();
+
+return text.includes(keyword);
+});
+
+if(!filtered.length) {
+$("reservationTable").innerHTML='<tr><td colspan="9" class="empty-state">Data reservasi tidak ditemukan.</td></tr>';
+return;
+}
+
+$("reservationTable").innerHTML=filtered.map(item=>{
+const id=getValue(item,"id_reservasi","idReservasi");
+const date=getValue(item,"tanggal","tanggal_reservasi");
+const name=getValue(item,"nama_ketua","namaKetua");
+const phone=getValue(item,"no_wa","noWa");
+const count=getValue(item,"jumlah_peserta","jumlahPeserta");
+const total=getValue(item,"total_tagihan","totalTagihan");
+const paid=getValue(item,"total_dibayar","totalDibayar");
+const remaining=getValue(item,"sisa_tagihan","sisaTagihan");
+const status=getValue(item,"status_reservasi","statusReservasi");
+
+return `
+<tr>
+<td><strong>${escapeHTML(id)}</strong></td>
+<td>${escapeHTML(formatDate(date))}</td>
+<td>${escapeHTML(name)}</td>
+<td>${escapeHTML(phone)}</td>
+<td>${escapeHTML(count)}</td>
+<td>${escapeHTML(rupiah(total))}</td>
+<td>${escapeHTML(rupiah(paid))}</td>
+<td>${escapeHTML(rupiah(remaining))}</td>
+<td><span class="status ${statusClass(status)}">${escapeHTML(status||"-")}</span></td>
+</tr>`;
+}).join("");
+}
+
+$("reservationSearch").addEventListener("input",renderReservations);
+
+/*
+ * PAYMENT TABLE
+ */
+function renderPayments() {
+const keyword=$("paymentSearch").value.toLowerCase().trim();
+
+const filtered=payments.filter(item=>{
+const text=[
+getValue(item,"id_pembayaran","idPembayaran"),
+getValue(item,"id_reservasi","idReservasi"),
+getValue(item,"nama_ketua","namaKetua"),
+getValue(item,"status")
+].join(" ").toLowerCase();
+
+return text.includes(keyword);
+});
+
+if(!filtered.length) {
+$("paymentTable").innerHTML='<tr><td colspan="10" class="empty-state">Belum ada data pembayaran.</td></tr>';
+return;
+}
+
+$("paymentTable").innerHTML=filtered.map(item=>{
+const id=getValue(item,"id_pembayaran","idPembayaran");
+const reservationId=getValue(item,"id_reservasi","idReservasi");
+const name=getValue(item,"nama_ketua","namaKetua");
+const date=getValue(item,"tanggal","tanggal_pembayaran");
+const type=getValue(item,"jenis_pembayaran","jenisPembayaran");
+const method=getValue(item,"metode_pembayaran","metodePembayaran");
+const amount=getValue(item,"jumlah_pembayaran","jumlahBayar");
+const proof=getValue(item,"bukti_pembayaran","bukti");
+const status=getValue(item,"status");
+
+const proofButton=proof
+?`<button class="btn btn-light" onclick="openProof('${escapeHTML(proof)}')">Lihat Bukti</button>`
+:'<span class="muted">Tidak ada</span>';
+
+let actions='<span class="muted">Selesai</span>';
+
+if(String(status).toUpperCase().includes("MENUNGGU")) {
+actions=`
+<div class="action-group">
+<button class="btn btn-gold" onclick="verifyPayment('${escapeHTML(id)}','TERVERIFIKASI')">Setujui</button>
+<button class="btn btn-danger" onclick="verifyPayment('${escapeHTML(id)}','DITOLAK')">Tolak</button>
+</div>`;
+}
+
+return `
+<tr>
+<td><strong>${escapeHTML(id)}</strong></td>
+<td>${escapeHTML(reservationId)}</td>
+<td>${escapeHTML(name||"-")}</td>
+<td>${escapeHTML(formatDate(date))}</td>
+<td>${escapeHTML(type)}</td>
+<td>${escapeHTML(method)}</td>
+<td><strong>${escapeHTML(rupiah(amount))}</strong></td>
+<td>${proofButton}</td>
+<td><span class="status ${statusClass(status)}">${escapeHTML(status||"-")}</span></td>
+<td>${actions}</td>
+</tr>`;
+}).join("");
+}
+
+$("paymentSearch").addEventListener("input",renderPayments);
+
+function openProof(url) {
+if(!url)return;
+
+try {
+const parsed=new URL(url);
+if(parsed.protocol!=="https:"&&parsed.protocol!=="http:") throw new Error();
+window.open(parsed.href,"_blank","noopener,noreferrer");
+} catch(error) {
+showToast("Link bukti pembayaran tidak valid.",true);
+}
+}
+
+/*
+ * PAYMENT VERIFICATION
+ */
+async function verifyPayment(id,decision) {
+const confirmation=decision==="TERVERIFIKASI"
+?"Setujui pembayaran ini? Pastikan bukti pembayaran sudah diperiksa."
+:"Tolak pembayaran ini?";
+
+if(!confirm(confirmation))return;
+
+try {
+const result=await api("admin_verify_payment",{
+id_pembayaran:id,
+keputusan:decision,
+catatan:""
+});
+
+showToast(result.message||"Status pembayaran berhasil diperbarui.");
+
+await loadAllData();
+} catch(error) {
+showToast(error.message,true);
+}
+}
+
+/*
+ * SESSION RESTORE
+ *
+ * Penting:
+ * Jangan hapus token hanya karena jaringan sedang bermasalah.
+ * Token dihapus hanya jika server secara eksplisit menolak sesi.
+ */
+function isInvalidSession(error) {
+if(!error)return false;
+
+const message=String(error.message||"").toLowerCase();
+
+const invalidKeywords=[
+"token tidak valid",
+"token invalid",
+"sesi tidak valid",
+"sesi telah berakhir",
+"session expired",
+"invalid session",
+"unauthorized",
+"tidak memiliki akses",
+"belum login",
+"silakan login",
+"token expired",
+"token kedaluwarsa"
+];
+
+return invalidKeywords.some(keyword=>message.includes(keyword));
+}
+
+async function restoreSession() {
+if(restoreInProgress)return;
+restoreInProgress=true;
+
+if(!adminToken) {
+showLogin();
+restoreInProgress=false;
+return;
+}
+
+$("loginError").textContent="Memeriksa sesi administrator...";
+
+try {
+const result=await api("admin_dashboard");
+
+adminUsername=localStorage.getItem(USER_KEY)||"Administrator";
+
+showDashboard();
+
+dashboardData=result.data||result.dashboard||result;
+
+await loadAllData();
+
+$("loginError").textContent="";
+} catch(error) {
+
+console.error("Session restore:",error);
+
+if(isInvalidSession(error)) {
+clearSession();
+showLogin();
+$("loginError").textContent="Sesi administrator telah berakhir. Silakan login kembali.";
+} else {
+/*
+ * Koneksi bermasalah bukan berarti token tidak valid.
+ * Token tetap disimpan supaya bisa dicoba kembali.
+ */
+showLogin();
+$("loginError").textContent="Tidak dapat memeriksa sesi karena server atau koneksi bermasalah. Token tetap tersimpan. Muat ulang halaman untuk mencoba kembali.";
+}
+} finally {
+restoreInProgress=false;
+}
+}
+
+/*
+ * INITIALIZATION
+ */
+restoreSession();
+</script>
+
 </body>
 </html>
