@@ -1,1074 +1,2373 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123d2b">
-<meta name="description" content="Booking dan pembayaran perjalanan bersama Nalika Trip.">
-<title>Booking Trip | Nalika Trip</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+/*******************************************************
+ * NALIKA TRIP — MANAGEMENT SYSTEM 2027
+ * FINAL VERSION: ADMIN DASHBOARD + BOOKING SYSTEM
+ *
+ * DATABASE: GOOGLE SPREADSHEET
+ * PAYMENT: DP 50% / CICILAN / FULL PAYMENT
+ * PAYMENT METHODS: DYNAMIC
+ * PROOF: GOOGLE DRIVE
+ * ADMIN: HASH PASSWORD + PERSISTENT SESSION TOKEN
+ *******************************************************/
 
-<style>
-:root {
-  --green:#123d2b;--green2:#1c5a3e;--cream:#f7f7f0;
-  --gold:#c5a66a;--text:#26352c;--muted:#788279;
-  --border:#e5e9e2;--white:#fff;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);line-height:1.6}
-a{color:inherit;text-decoration:none}
-nav{height:76px;background:var(--green);display:flex;align-items:center;justify-content:space-between;padding:0 7%;color:white}
-.brand{font-family:'Playfair Display',serif;font-size:25px;font-weight:700;letter-spacing:1px}
-.brand span{color:var(--gold)}
-.nav-link{font-size:13px;font-weight:600;opacity:.9}
-.hero{background:linear-gradient(120deg,#123d2b,#285c40);padding:65px 20px 75px;text-align:center;color:white}
-.hero small{color:#dfc895;letter-spacing:3px;font-size:11px;font-weight:700}
-.hero h1{font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,48px);margin:12px 0}
-.hero p{color:#d8e4da;font-size:14px}
-.container{max-width:1100px;margin:-30px auto 70px;padding:0 20px;position:relative}
-.booking-layout{display:grid;grid-template-columns:1.55fr .85fr;gap:24px;align-items:start}
-.panel{background:white;border-radius:16px;padding:28px;box-shadow:0 8px 35px rgba(20,50,30,.06);margin-bottom:20px}
-.section-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--green);margin-bottom:5px}
-.section-desc{font-size:12px;color:var(--muted);margin-bottom:24px}
-.field{margin-bottom:19px}
-label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#34483a}
-input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:13px;color:var(--text);background:white;outline:none;transition:.2s}
-input:focus,select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(28,90,62,.08)}
-input:disabled,select:disabled{background:#f3f5f2;cursor:not-allowed}
-input[readonly]{background:#f3f5f2;cursor:not-allowed}
-textarea{min-height:85px;resize:vertical}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.participant{border:1px solid var(--border);padding:17px;border-radius:11px;margin-bottom:13px;background:#fcfdfb}
-.participant-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.participant-head strong{font-size:13px;color:var(--green)}
-.participant .field{margin-bottom:12px}
-.participant .field:last-child{margin-bottom:0}
-.summary{position:sticky;top:20px}
-.summary h3{font-family:'Playfair Display',serif;color:var(--green);font-size:21px;margin-bottom:20px}
-.summary-row{display:flex;justify-content:space-between;gap:15px;font-size:12px;padding:12px 0;border-bottom:1px solid var(--border)}
-.summary-row span:first-child{color:var(--muted)}
-.summary-row strong{text-align:right;font-weight:700}
-.total{margin-top:17px;padding:18px;background:#f0f5ef;border-radius:10px}
-.total span{font-size:12px;color:var(--muted)}
-.total strong{display:block;font-size:25px;color:var(--green);margin-top:5px}
-.payment-total{margin-top:12px;padding:15px;background:#faf7ef;border:1px solid #eee5d2;border-radius:10px}
-.payment-total span{font-size:11px;color:var(--muted)}
-.payment-total strong{display:block;color:var(--green);font-size:19px;margin-top:4px}
-.notice{margin-top:16px;font-size:11px;color:var(--muted);line-height:1.7}
-.btn{width:100%;padding:15px;border:none;border-radius:9px;background:var(--green);color:white;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
-.btn:hover{background:var(--green2)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.status{padding:13px 15px;border-radius:9px;font-size:12px;margin-bottom:18px;display:none;line-height:1.7;overflow-wrap:anywhere}
-.status.error{display:block;background:#fff0ef;color:#a52b24}
-.status.success{display:block;background:#edf7ed;color:#24612e}
-.status.info{display:block;background:#eef4f0;color:var(--green)}
-.small-note{color:var(--muted);font-size:11px;margin-top:6px;line-height:1.6}
-.payment-info{padding:14px;background:#f5f8f4;border-radius:10px;color:#536358;font-size:11px;line-height:1.7;margin-bottom:19px}
-.payment-info strong{color:var(--green)}
-.dp-notice{padding:12px 14px;background:#f0f5ef;border:1px solid #dce9dc;border-radius:9px;color:var(--green);font-size:11px;line-height:1.7;margin-top:9px}
-.dp-notice strong{display:block;font-size:13px;margin-bottom:3px}
-footer{background:var(--green);color:#d5e0d8;padding:28px 20px;text-align:center;font-size:11px}
-.upload-box{border:1.5px dashed #b9cbbd;border-radius:12px;padding:18px;background:#f8faf7}
-.upload-box input[type=file]{padding:12px;background:white;border:1px solid var(--border);cursor:pointer}
-.upload-preview{display:none;margin-top:14px}
-.upload-preview img{display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:9px;border:1px solid var(--border);background:white}
-.upload-file-info{font-size:11px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
-.remove-file{margin-top:10px;padding:8px 13px;border:1px solid #e7c7c4;border-radius:7px;background:#fff5f4;color:#a52b24;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
-.upload-hint{font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px}
-.method-detail{display:none;padding:17px;background:#f5f8f4;border:1px solid #dce9dc;border-radius:11px;margin-top:-5px;margin-bottom:19px;font-size:12px;line-height:1.8}
-.method-detail strong{color:var(--green)}
-.method-detail .detail-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px}
-.method-detail .detail-value{font-size:15px;font-weight:700;color:var(--green);overflow-wrap:anywhere;margin-bottom:10px}
-.method-detail .detail-value:last-child{margin-bottom:0}
-.method-detail img{display:block;max-width:230px;width:100%;height:auto;margin:12px auto;border-radius:10px;border:1px solid var(--border);background:white}
-.method-detail a{color:var(--green2);font-weight:700;text-decoration:underline}
-.method-empty{padding:15px;background:#fff5f4;border:1px solid #f0d4d1;border-radius:10px;color:#a52b24;font-size:12px;line-height:1.7}
-@media(max-width:800px){.booking-layout{grid-template-columns:1fr}.summary{position:static}.container{margin-top:-25px}.panel{padding:21px}}
-@media(max-width:480px){nav{height:65px;padding:0 20px}.brand{font-size:22px}.grid-2{grid-template-columns:1fr;gap:0}.hero{padding:50px 18px 65px}}
-</style>
-</head>
+/*******************************************************
+ * KONFIGURASI UTAMA
+ *******************************************************/
 
-<body>
-<nav>
-  <a href="index.html" class="brand">NALIKA<span>.</span></a>
-  <a href="index.html" class="nav-link">← Kembali ke Beranda</a>
-</nav>
+const SPREADSHEET_ID =
+  "1-kIp4Py2VO2UesQX42BYmNUCGlpifbeto9HqVehhg74";
 
-<header class="hero">
-  <small>PLAN YOUR JOURNEY</small>
-  <h1>Booking Your Trip</h1>
-  <p>Pesan perjalanan dan kirim pembayaran dalam satu proses.</p>
-</header>
+const NAMA_FOLDER_BUKTI =
+  "NALIKA TRIP - BUKTI PEMBAYARAN";
 
-<main class="container">
-<div id="statusMessage" class="status"></div>
+const MAX_UKURAN_BUKTI =
+  5 * 1024 * 1024;
 
-<form id="bookingForm">
-<div class="booking-layout">
-<div>
+const SHEET_METODE_PEMBAYARAN =
+  "09_METODE_PEMBAYARAN";
 
-<section class="panel">
-<h2 class="section-title">Informasi Perjalanan</h2>
-<p class="section-desc">Tentukan destinasi dan jadwal perjalanan yang tersedia.</p>
+const ADMIN_SESSION_SECONDS = 21600;
+const ADMIN_LOGIN_LIMIT = 5;
+const ADMIN_LOGIN_WINDOW = 600;
+const ADMIN_SESSION_PREFIX = "ADMIN_SESSION_";
 
-<div class="field">
-<label for="destination">Destinasi</label>
-<select id="destination" required><option value="">Memuat destinasi...</option></select>
-</div>
+/*******************************************************
+ * DATABASE & UTILITAS
+ *******************************************************/
 
-<div class="field">
-<label for="trip">Jadwal Trip</label>
-<select id="trip" required disabled><option value="">Pilih destinasi terlebih dahulu</option></select>
-</div>
-
-<div class="field">
-<label for="mepo">Meeting Point (MEPO)</label>
-<select id="mepo" required disabled><option value="">Memuat MEPO...</option></select>
-</div>
-
-<div class="field">
-<label for="jumlahPeserta">Jumlah Peserta</label>
-<input type="number" id="jumlahPeserta" min="1" value="1" required disabled>
-<div class="small-note" id="kuotaInfo">Pilih jadwal untuk melihat kuota tersedia.</div>
-</div>
-</section>
-
-<section class="panel">
-<h2 class="section-title">Data Peserta</h2>
-<p class="section-desc">Isi data seluruh peserta sesuai jumlah booking. Peserta 1 menjadi kontak utama booking, jadi nomor WhatsApp peserta pertama wajib diisi.</p>
-<div id="participantContainer"></div>
-</section>
-
-<section class="panel">
-<h2 class="section-title">Pembayaran</h2>
-<p class="section-desc">Pilih jenis pembayaran dan metode pembayaran yang tersedia.</p>
-
-<div class="field">
-<label for="jenisPembayaran">Jenis Pembayaran</label>
-<select id="jenisPembayaran" required>
-<option value="DP">DP (Uang Muka)</option>
-<option value="PELUNASAN">Pelunasan</option>
-<option value="FULL PAYMENT">Full Payment (100%)</option>
-</select>
-<div class="dp-notice" id="dpNotice">
-<strong>Ketentuan DP Nalika Trip</strong>
-DP minimal sebesar 50% dari total tagihan dan harus kurang dari total tagihan.
-<div id="minimumDPText">Minimal DP: Rp0</div>
-</div>
-</div>
-
-<div class="field">
-<label for="metodePembayaran">Metode Pembayaran</label>
-<select id="metodePembayaran" required disabled>
-<option value="">Memuat metode pembayaran...</option>
-</select>
-<div class="small-note" id="paymentMethodHint">Metode pembayaran akan ditampilkan berdasarkan pengaturan admin.</div>
-</div>
-
-<div id="paymentMethodDetail" class="method-detail"></div>
-
-<div id="paymentMethodEmpty" class="method-empty" style="display:none">
-Belum ada metode pembayaran aktif. Silakan hubungi admin Nalika Trip.
-</div>
-
-<div class="field">
-<label for="jumlahPembayaran">Jumlah Pembayaran</label>
-<input type="number" id="jumlahPembayaran" min="1" step="1" placeholder="Masukkan nominal pembayaran" required>
-<div class="small-note" id="paymentAmountInfo">Masukkan nominal yang akan dibayarkan.</div>
-</div>
-
-<div class="field">
-<label for="buktiPembayaran">Foto Bukti Pembayaran</label>
-<div class="upload-box">
-<input type="file" id="buktiPembayaran" accept="image/jpeg,image/png,image/webp" required>
-<div class="upload-hint">
-Pilih foto bukti pembayaran dari HP atau laptop.<br>
-Format JPG, PNG, atau WebP. Maksimal ukuran file 5 MB.
-</div>
-<div class="upload-preview" id="uploadPreview">
-<img id="previewImage" alt="Pratinjau bukti pembayaran">
-<div class="upload-file-info" id="fileInfo"></div>
-<button type="button" class="remove-file" id="removeFileButton">Hapus Foto</button>
-</div>
-</div>
-</div>
-
-<div class="payment-info">
-<strong>Informasi:</strong> Pembayaran yang dikirim akan berstatus menunggu verifikasi admin. Bukti pembayaran akan tersimpan di Google Drive Nalika Trip. Halaman ini belum memproses transaksi otomatis melalui bank atau payment gateway.
-</div>
-</section>
-
-</div>
-
-<aside class="summary">
-<section class="panel">
-<h3>Ringkasan Booking</h3>
-<div class="summary-row"><span>Destinasi</span><strong id="sumDestination">-</strong></div>
-<div class="summary-row"><span>Jadwal</span><strong id="sumDate">-</strong></div>
-<div class="summary-row"><span>Jenis Trip</span><strong id="sumType">-</strong></div>
-<div class="summary-row"><span>Harga per orang</span><strong id="sumPrice">Rp0</strong></div>
-<div class="summary-row"><span>Jumlah peserta</span><strong id="sumPeople">1 orang</strong></div>
-<div class="summary-row"><span>Biaya MEPO</span><strong id="sumMepo">Rp0</strong></div>
-<div class="total"><span>Total Tagihan</span><strong id="sumTotal">Rp0</strong></div>
-<div class="payment-total"><span>Nominal yang Dibayarkan</span><strong id="sumPayment">Rp0</strong></div>
-<div class="summary-row"><span>Sisa Tagihan</span><strong id="sumRemaining">Rp0</strong></div>
-<p class="notice">Booking dan pembayaran akan dikirim bersamaan. Reservasi belum otomatis dikonfirmasi sampai admin menyelesaikan pemeriksaan.</p>
-<br>
-<button type="submit" class="btn" id="submitButton" disabled>Kirim Booking & Pembayaran</button>
-</section>
-</aside>
-</div>
-</form>
-</main>
-
-<footer>© <span id="year"></span> Nalika Trip. Explore More, Experience More.</footer>
-
-<script>
-const API_URL = "https://script.google.com/macros/s/AKfycbwycFZVHXUCRmcaTkMWHzl07nEanQ4pZ0KhT2Ukr-w6rgfGB9u2FiIjaJ03vtkwJuBd/exec";
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg","image/png","image/webp"];
-
-let destinations = [];
-let trips = [];
-let mepos = [];
-let paymentMethods = [];
-let loadingData = false;
-let submitting = false;
-let selectedProofFile = null;
-let previewObjectUrl = null;
-
-const destinationSelect = document.getElementById("destination");
-const tripSelect = document.getElementById("trip");
-const mepoSelect = document.getElementById("mepo");
-const participantContainer = document.getElementById("participantContainer");
-const quantityInput = document.getElementById("jumlahPeserta");
-const submitButton = document.getElementById("submitButton");
-const statusMessage = document.getElementById("statusMessage");
-const paymentTypeSelect = document.getElementById("jenisPembayaran");
-const paymentMethodSelect = document.getElementById("metodePembayaran");
-const paymentAmountInput = document.getElementById("jumlahPembayaran");
-const paymentProofInput = document.getElementById("buktiPembayaran");
-const paymentMethodDetail = document.getElementById("paymentMethodDetail");
-const paymentMethodEmpty = document.getElementById("paymentMethodEmpty");
-
-function formatRupiah(value) {
-  return new Intl.NumberFormat("id-ID", {
-    style:"currency",currency:"IDR",maximumFractionDigits:0
-  }).format(Number(value)||0);
+function getDatabase() {
+  return SpreadsheetApp.openById(SPREADSHEET_ID);
 }
 
-function escapeHTML(value) {
-  return String(value??"").replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-  })[char]);
+function normalisasi(teks) {
+  return String(teks || "").trim().toUpperCase();
 }
 
-function showStatus(message,type) {
-  statusMessage.textContent=message;
-  statusMessage.className="status "+type;
-  statusMessage.style.display="block";
+function jsonResponse(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
-function clearStatus() {
-  statusMessage.textContent="";
-  statusMessage.className="status";
-  statusMessage.style.display="none";
-}
+function normalisasiJenisPembayaran(value) {
+  const jenis = normalisasi(value).replace(/[_-]/g, " ");
 
-async function getAPI(action) {
-  const response=await fetch(API_URL+"?action="+encodeURIComponent(action));
-  const result=await response.json();
-  if(!result.success) throw new Error(result.message||"Gagal mengambil data.");
-  return result.data||[];
-}
-
-function normalisasiMetode(value) {
-  const method=String(value||"").trim().toUpperCase();
-  if(method==="TRANSFER"||method==="TRANSFER BANK") return "TRANSFER BANK";
-  if(method==="EWALLET"||method==="E-WALLET") return "E-WALLET";
-  if(method==="QRIS") return "QRIS";
-  if(method==="TUNAI") return "TUNAI";
-  return method;
-}
-
-async function initializeBooking() {
-  loadingData=true;
-  submitButton.disabled=true;
-
-  try {
-    const results=await Promise.all([
-      getAPI("destinations"),
-      getAPI("trips"),
-      getAPI("mepo"),
-      getAPI("payment_methods")
-    ]);
-
-    destinations=results[0];
-    trips=results[1];
-    mepos=results[2];
-    paymentMethods=results[3];
-
-    renderDestinations();
-    renderMepos();
-    renderPaymentMethods();
-
-    const requestedDestination=new URLSearchParams(location.search).get("destinasi");
-    if(requestedDestination&&destinations.some(d=>d.id_destinasi===requestedDestination)){
-      destinationSelect.value=requestedDestination;
-    }
-
-    updateTrips();
-    updateParticipants();
-    updateSummary();
-
-    if(!destinations.length) showStatus("Belum ada destinasi aktif.","info");
-  } catch(error) {
-    showStatus("Gagal memuat data: "+error.message,"error");
-    destinationSelect.innerHTML='<option value="">Data tidak tersedia</option>';
-    paymentMethodSelect.innerHTML='<option value="">Metode pembayaran tidak tersedia</option>';
-    paymentMethodSelect.disabled=true;
-    paymentMethodEmpty.style.display="block";
-    paymentMethodEmpty.textContent="Gagal mengambil metode pembayaran. Silakan muat ulang halaman atau hubungi admin.";
-  } finally {
-    loadingData=false;
-    validateForm();
+  if (
+    jenis === "FULL PAYMENT" ||
+    jenis === "FULLPAYMENT" ||
+    jenis === "PELUNASAN"
+  ) {
+    return "FULL PAYMENT";
   }
+
+  if (jenis === "DP" || jenis === "UANG MUKA") {
+    return "DP";
+  }
+
+  if (jenis === "CICILAN" || jenis === "ANGSURAN") {
+    return "CICILAN";
+  }
+
+  return jenis;
 }
 
-function renderDestinations() {
-  destinationSelect.innerHTML='<option value="">Pilih destinasi</option>';
-  destinations.forEach(item=>{
-    const option=document.createElement("option");
-    option.value=item.id_destinasi;
-    option.textContent=item.nama_destinasi+" — "+item.lokasi;
-    destinationSelect.appendChild(option);
-  });
+function normalisasiMetodePembayaran(value) {
+  const metode = normalisasi(value);
+
+  if (["TRANSFER", "TRANSFER BANK", "BANK"].includes(metode)) {
+    return "TRANSFER BANK";
+  }
+
+  if (["EWALLET", "E-WALLET", "E WALLET"].includes(metode)) {
+    return "E-WALLET";
+  }
+
+  if (metode === "QRIS") return "QRIS";
+
+  if (["TUNAI", "CASH"].includes(metode)) {
+    return "TUNAI";
+  }
+
+  return metode;
 }
 
-function renderMepos() {
-  mepoSelect.innerHTML='<option value="">Pilih meeting point</option>';
-  mepos.forEach(item=>{
-    const option=document.createElement("option");
-    option.value=item.id_mepo;
-    option.textContent=item.nama_mepo+" ("+item.lokasi+") — "+
-      formatRupiah(item.biaya)+
-      (normalisasiSkema(item.skema)==="/ORANG"?"/orang":"/rombongan");
-    mepoSelect.appendChild(option);
-  });
-  mepoSelect.disabled=mepos.length===0;
+function formatTanggalAdmin(value) {
+  if (!value) return "";
+
+  const tanggal = value instanceof Date
+    ? value
+    : new Date(value);
+
+  if (isNaN(tanggal.getTime())) {
+    return String(value);
+  }
+
+  return Utilities.formatDate(
+    tanggal,
+    Session.getScriptTimeZone(),
+    "dd MMM yyyy HH:mm"
+  );
 }
 
-function renderPaymentMethods() {
-  paymentMethodSelect.innerHTML='<option value="">Pilih metode pembayaran</option>';
+/*******************************************************
+ * MASTER METODE PEMBAYARAN
+ *******************************************************/
 
-  const activeMethods=paymentMethods.filter(item=>
-    String(item.status||"AKTIF").trim().toUpperCase()==="AKTIF" &&
-    item.id_metode &&
-    normalisasiMetode(item.metode)
+function getAvailablePaymentMethods() {
+  const sheet = getDatabase().getSheetByName(
+    SHEET_METODE_PEMBAYARAN
   );
 
-  paymentMethods=activeMethods;
-
-  if(!activeMethods.length) {
-    paymentMethodSelect.disabled=true;
-    paymentMethodEmpty.style.display="block";
-    paymentMethodDetail.style.display="none";
-    document.getElementById("paymentMethodHint").textContent="Belum ada metode pembayaran aktif.";
-    return;
+  if (!sheet) {
+    throw new Error(
+      "Sheet 09_METODE_PEMBAYARAN tidak ditemukan."
+    );
   }
 
-  activeMethods.forEach(item=>{
-    const option=document.createElement("option");
-    const type=normalisasiMetode(item.metode);
-    const provider=String(item.nama_metode||item.nama_bank||"").trim();
+  const data = sheet.getDataRange().getDisplayValues();
+  const hasil = [];
 
-    option.value=item.id_metode;
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
 
-    if(type==="TRANSFER BANK") {
-      option.textContent="Transfer Bank — "+(provider||"Bank");
-    } else if(type==="E-WALLET") {
-      option.textContent="E-Wallet — "+(provider||"E-Wallet");
-    } else {
-      option.textContent=item.label||type;
+    if (!row[0] || normalisasi(row[7]) !== "AKTIF") {
+      continue;
     }
 
-    paymentMethodSelect.appendChild(option);
-  });
+    const metode = normalisasiMetodePembayaran(row[1]);
 
-  paymentMethodSelect.disabled=false;
-  paymentMethodEmpty.style.display="none";
-  document.getElementById("paymentMethodHint").textContent=
-    "Pilih salah satu metode pembayaran yang tersedia.";
-}
-
-function getSelectedPaymentMethod() {
-  return paymentMethods.find(item=>
-    String(item.id_metode)===String(paymentMethodSelect.value)
-  )||null;
-}
-
-function renderPaymentMethodDetail() {
-  const method=getSelectedPaymentMethod();
-
-  paymentMethodDetail.innerHTML="";
-  paymentMethodDetail.style.display="none";
-
-  if(!method) {
-    validateForm();
-    return;
-  }
-
-  const type=normalisasiMetode(method.metode);
-  let html="";
-
-  if(type==="TRANSFER BANK") {
-    html=`
-      <div class="detail-label">Pembayaran melalui transfer bank</div>
-      ${method.nama_bank?`
-        <div class="detail-label">Nama Bank</div>
-        <div class="detail-value">${escapeHTML(method.nama_bank)}</div>`:""}
-      ${method.nomor_rekening?`
-        <div class="detail-label">Nomor Rekening</div>
-        <div class="detail-value">${escapeHTML(method.nomor_rekening)}</div>`:""}
-      ${method.atas_nama?`
-        <div class="detail-label">Atas Nama</div>
-        <div class="detail-value">${escapeHTML(method.atas_nama)}</div>`:""}
-      <div>Silakan transfer sesuai nominal pembayaran yang tertera.</div>
-    `;
-  } else if(type==="E-WALLET") {
-    html=`
-      <div class="detail-label">Pembayaran melalui e-wallet</div>
-      ${method.nama_bank?`
-        <div class="detail-label">Penyedia</div>
-        <div class="detail-value">${escapeHTML(method.nama_bank)}</div>`:""}
-      ${method.nomor_ewallet?`
-        <div class="detail-label">Nomor E-Wallet</div>
-        <div class="detail-value">${escapeHTML(method.nomor_ewallet)}</div>`:""}
-      ${method.atas_nama?`
-        <div class="detail-label">Atas Nama</div>
-        <div class="detail-value">${escapeHTML(method.atas_nama)}</div>`:""}
-      <div>Silakan kirim pembayaran sesuai nominal yang tertera.</div>
-    `;
-  } else if(type==="QRIS") {
-    const qrisUrl=String(method.link_qris||"").trim();
-    const safeUrl=/^https:\/\/\S+$/i.test(qrisUrl)?qrisUrl:"";
-
-    html=`
-      <div class="detail-label">Pembayaran menggunakan QRIS</div>
-      ${safeUrl?`
-        <img src="${escapeHTML(safeUrl)}" alt="QRIS Nalika Trip"
-          onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-        <div class="small-note" style="display:none;text-align:center">
-          Gambar QRIS tidak dapat ditampilkan. Gunakan tautan QRIS berikut.
-        </div>
-        <div style="text-align:center">
-          <a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener">Buka gambar QRIS</a>
-        </div>
-      `:`
-        <div class="method-empty">Tautan gambar QRIS belum tersedia. Silakan hubungi admin.</div>
-      `}
-      <div style="margin-top:12px">Scan QRIS dan pastikan nominal pembayaran sudah sesuai.</div>
-    `;
-  } else if(type==="TUNAI") {
-    html=`
-      <div class="detail-label">Pembayaran tunai</div>
-      <div class="detail-value">Pembayaran langsung kepada admin</div>
-      <div>Silakan koordinasikan pembayaran tunai dengan admin Nalika Trip. Simpan bukti atau tanda terima pembayaran untuk diunggah pada formulir ini.</div>
-    `;
-  } else {
-    html='<div>Silakan ikuti instruksi pembayaran dari admin Nalika Trip.</div>';
-  }
-
-  paymentMethodDetail.innerHTML=html;
-  paymentMethodDetail.style.display="block";
-  validateForm();
-}
-
-function normalisasiSkema(value) {
-  return String(value||"").trim().toUpperCase();
-}
-
-function updateTrips() {
-  const destinationId=destinationSelect.value;
-  tripSelect.innerHTML='<option value="">Pilih jadwal trip</option>';
-  tripSelect.disabled=true;
-
-  const available=trips.filter(item=>item.id_destinasi===destinationId);
-  available.forEach(item=>{
-    const option=document.createElement("option");
-    option.value=item.id_jadwal;
-    option.textContent=item.tanggal+" — "+item.jenis_trip+" — "+
-      formatRupiah(item.harga)+" — Sisa "+item.sisa_kuota+" kursi";
-    tripSelect.appendChild(option);
-  });
-
-  if(available.length) tripSelect.disabled=false;
-  else if(destinationId) tripSelect.innerHTML='<option value="">Belum ada jadwal tersedia</option>';
-
-  quantityInput.value=1;
-  updateQuantityLimit();
-  updateParticipants();
-  updateSummary();
-  validateForm();
-}
-
-function getSelectedTrip() {
-  return trips.find(item=>item.id_jadwal===tripSelect.value)||null;
-}
-
-function getSelectedMepo() {
-  return mepos.find(item=>item.id_mepo===mepoSelect.value)||null;
-}
-
-function updateQuantityLimit() {
-  const trip=getSelectedTrip();
-  if(!trip){
-    quantityInput.min=1;
-    quantityInput.max=1;
-    quantityInput.value=1;
-    quantityInput.disabled=true;
-    document.getElementById("kuotaInfo").textContent="Pilih jadwal untuk melihat kuota tersedia.";
-    return;
-  }
-
-  const remaining=Math.max(0,Number(trip.sisa_kuota)||0);
-  const maximum=Number(trip.maksimum)||remaining;
-  const limit=Math.min(remaining,maximum);
-
-  quantityInput.disabled=limit<1;
-  quantityInput.min=Number(trip.minimum)||1;
-  quantityInput.max=limit;
-
-  if(quantityInput.value!==""&&Number(quantityInput.value)>limit){
-    quantityInput.value=limit;
-  }
-
-  document.getElementById("kuotaInfo").textContent=
-    "Sisa kuota: "+remaining+" peserta. Minimal "+
-    (Number(trip.minimum)||1)+" peserta, maksimal "+limit+" peserta.";
-}
-
-function updateParticipants() {
-  const count=Math.max(0,Math.min(100,Number(quantityInput.value)||0));
-  participantContainer.innerHTML="";
-
-  for(let i=1;i<=count;i++){
-    const card=document.createElement("div");
-    card.className="participant";
-    card.innerHTML=`
-      <div class="participant-head"><strong>Peserta ${i}</strong></div>
-      <div class="field">
-        <label>Nama Lengkap</label>
-        <input type="text" class="participant-name" placeholder="Nama peserta ${i}" required>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>Jenis Kelamin</label>
-          <select class="participant-gender">
-            <option value="">Pilih</option>
-            <option value="Laki-laki">Laki-laki</option>
-            <option value="Perempuan">Perempuan</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Usia</label>
-          <input type="number" class="participant-age" min="1" max="120" placeholder="Usia">
-        </div>
-      </div>
-      <div class="field">
-        <label>Nomor WhatsApp ${i===1?"(Kontak Utama Booking)":"(Opsional)"}</label>
-        <input
-          type="tel"
-          class="participant-phone"
-          placeholder="08xxxxxxxxxx"
-          ${i===1?"required":""}
-        >
-        ${i===1?'<div class="small-note">Nomor ini digunakan admin untuk menghubungi kontak utama reservasi.</div>':""}
-      </div>`;
-    participantContainer.appendChild(card);
-  }
-  updateSummary();
-  validateForm();
-}
-
-function calculateTotal() {
-  const trip=getSelectedTrip();
-  const mepo=getSelectedMepo();
-  const count=Number(quantityInput.value)||0;
-  const price=trip?Number(trip.harga)||0:0;
-  let mepoCost=0;
-
-  if(mepo){
-    const scheme=normalisasiSkema(mepo.skema);
-    const fee=Number(mepo.biaya)||0;
-    if(scheme==="/ORANG"||scheme==="PER ORANG") mepoCost=fee*count;
-    else mepoCost=fee;
-  }
-  return {price,count,mepoCost,total:price*count+mepoCost};
-}
-
-function getMinimumDP(total) {
-  return Math.ceil(total*0.5);
-}
-
-function updatePaymentAmountInfo(total) {
-  const type=paymentTypeSelect.value;
-  const info=document.getElementById("paymentAmountInfo");
-  const dpNotice=document.getElementById("dpNotice");
-  const minimumDP=getMinimumDP(total);
-
-  paymentAmountInput.max=total||"";
-
-  if(type==="DP"){
-    dpNotice.style.display=total>0?"block":"none";
-    dpNotice.innerHTML=
-      "<strong>Ketentuan DP Nalika Trip</strong>"+
-      "DP minimal sebesar 50% dari total tagihan dan harus kurang dari total tagihan."+
-      '<div id="minimumDPText">Minimal DP: '+formatRupiah(minimumDP)+'</div>';
-
-    paymentAmountInput.min=minimumDP||1;
-    paymentAmountInput.readOnly=false;
-
-    const payment=Number(paymentAmountInput.value)||0;
-
-    if(payment>0&&payment<minimumDP){
-      paymentAmountInput.setCustomValidity("DP minimal 50% dari total tagihan.");
-    }else if(payment>0&&payment>=total){
-      paymentAmountInput.setCustomValidity("Jika membayar penuh, pilih Full Payment.");
-    }else{
-      paymentAmountInput.setCustomValidity("");
+    if (
+      !["TRANSFER BANK", "QRIS", "E-WALLET", "TUNAI"]
+        .includes(metode)
+    ) {
+      continue;
     }
 
-    info.innerHTML="DP minimal <strong>"+formatRupiah(minimumDP)+
-      "</strong> (50% dari total tagihan). Nominal harus kurang dari total tagihan. Sisa pembayaran dapat dilunasi kemudian.";
+    hasil.push({
+      id_metode: String(row[0]).trim(),
+      metode: metode,
 
-  }else if(type==="PELUNASAN"){
-    dpNotice.style.display="none";
-    paymentAmountInput.min=total||1;
-    paymentAmountInput.value=total>0?total:"";
-    paymentAmountInput.readOnly=true;
-    paymentAmountInput.setCustomValidity("");
-    info.textContent="Nominal pelunasan mengikuti seluruh total tagihan.";
+      nama_metode:
+        metode === "TRANSFER BANK"
+          ? (row[2] || "Transfer Bank")
+          : metode === "E-WALLET"
+            ? (row[2] || "E-Wallet")
+            : metode === "QRIS"
+              ? "QRIS"
+              : "Tunai",
 
-  }else if(type==="FULL PAYMENT"){
-    dpNotice.style.display=total>0?"block":"none";
-    dpNotice.innerHTML=
-      "<strong>Pembayaran Penuh Nalika Trip</strong>"+
-      "Dengan Full Payment, seluruh tagihan dibayar sekaligus sebesar 100%."+
-      "<div>Total pembayaran: "+formatRupiah(total)+"</div>";
-
-    paymentAmountInput.min=total||1;
-    paymentAmountInput.value=total>0?total:"";
-    paymentAmountInput.readOnly=true;
-    paymentAmountInput.setCustomValidity("");
-    info.textContent="Full Payment membayar 100% total tagihan. Nominal diisi otomatis dan tidak dapat diubah.";
+      nama_bank: String(row[2] || "").trim(),
+      nomor_rekening: String(row[3] || "").trim(),
+      atas_nama: String(row[4] || "").trim(),
+      nomor_ewallet: String(row[5] || "").trim(),
+      link_qris: String(row[6] || "").trim(),
+      status: String(row[7] || "").trim()
+    });
   }
+
+  return hasil;
 }
 
-function updateSummary() {
-  const trip=getSelectedTrip();
-  const destination=destinations.find(item=>item.id_destinasi===destinationSelect.value);
-  const calculation=calculateTotal();
+function validasiMetodePembayaran(data) {
+  const metodeDiminta = normalisasiMetodePembayaran(
+    data.metode_pembayaran
+  );
 
-  document.getElementById("sumDestination").textContent=destination?destination.nama_destinasi:"-";
-  document.getElementById("sumDate").textContent=trip?trip.tanggal:"-";
-  document.getElementById("sumType").textContent=trip?trip.jenis_trip:"-";
-  document.getElementById("sumPrice").textContent=formatRupiah(calculation.price);
-  document.getElementById("sumPeople").textContent=calculation.count+" orang";
-  document.getElementById("sumMepo").textContent=formatRupiah(calculation.mepoCost);
-  document.getElementById("sumTotal").textContent=formatRupiah(calculation.total);
+  const idMetode = String(data.id_metode || "").trim();
 
-  updatePaymentAmountInfo(calculation.total);
+  if (!metodeDiminta) {
+    throw new Error("Metode pembayaran wajib dipilih.");
+  }
 
-  const payment=Number(paymentAmountInput.value)||0;
-  const remaining=Math.max(0,calculation.total-payment);
-  document.getElementById("sumPayment").textContent=formatRupiah(payment);
-  document.getElementById("sumRemaining").textContent=formatRupiah(remaining);
+  const metodeAktif = getAvailablePaymentMethods();
+
+  if (idMetode) {
+    const pilihan = metodeAktif.find(item =>
+      item.id_metode === idMetode
+    );
+
+    if (!pilihan) {
+      throw new Error(
+        "Metode pembayaran sudah tidak aktif atau tidak ditemukan. Silakan muat ulang halaman."
+      );
+    }
+
+    if (pilihan.metode !== metodeDiminta) {
+      throw new Error("Metode pembayaran tidak sesuai.");
+    }
+
+    return pilihan;
+  }
+
+  const pilihanLama = metodeAktif.find(item =>
+    item.metode === metodeDiminta
+  );
+
+  if (pilihanLama) return pilihanLama;
+
+  throw new Error(
+    "Metode pembayaran tidak tersedia atau sudah tidak aktif."
+  );
 }
 
-function validateProofFile(file) {
-  if(!file) return "Foto bukti pembayaran wajib diunggah.";
-  if(!ALLOWED_TYPES.includes(file.type)) return "Format foto harus JPG, PNG, atau WebP.";
-  if(file.size>MAX_FILE_SIZE) return "Ukuran foto maksimal 5 MB.";
-  if(file.size===0) return "File foto kosong atau tidak dapat dibaca.";
-  return "";
+/*******************************************************
+ * UPLOAD BUKTI PEMBAYARAN KE GOOGLE DRIVE
+ *******************************************************/
+
+function getFolderBuktiPembayaran() {
+  const properties = PropertiesService.getScriptProperties();
+
+  const folderId = properties.getProperty(
+    "FOLDER_BUKTI_PEMBAYARAN_ID"
+  );
+
+  if (folderId) {
+    try {
+      return DriveApp.getFolderById(folderId);
+    } catch (error) {
+      properties.deleteProperty(
+        "FOLDER_BUKTI_PEMBAYARAN_ID"
+      );
+    }
+  }
+
+  const folders = DriveApp.getFoldersByName(
+    NAMA_FOLDER_BUKTI
+  );
+
+  const folder = folders.hasNext()
+    ? folders.next()
+    : DriveApp.createFolder(NAMA_FOLDER_BUKTI);
+
+  properties.setProperty(
+    "FOLDER_BUKTI_PEMBAYARAN_ID",
+    folder.getId()
+  );
+
+  return folder;
 }
 
-function formatFileSize(bytes) {
-  return (bytes/1024/1024).toFixed(2)+" MB";
+function simpanBuktiKeDrive(fileData, idReferensi) {
+  if (
+    !fileData ||
+    !fileData.base64 ||
+    !fileData.mimeType
+  ) {
+    throw new Error(
+      "Foto bukti pembayaran belum dipilih."
+    );
+  }
+
+  const mimeType = String(
+    fileData.mimeType
+  ).toLowerCase();
+
+  const tipeDiizinkan = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!tipeDiizinkan.includes(mimeType)) {
+    throw new Error(
+      "Format foto harus JPG, JPEG, PNG, atau WebP."
+    );
+  }
+
+  let base64 = String(fileData.base64);
+
+  if (base64.includes(",")) {
+    base64 = base64.substring(
+      base64.indexOf(",") + 1
+    );
+  }
+
+  const ukuranPerkiraan = Math.ceil(
+    base64.length * 3 / 4
+  );
+
+  if (ukuranPerkiraan > MAX_UKURAN_BUKTI) {
+    throw new Error("Ukuran foto maksimal 5 MB.");
+  }
+
+  let bytes;
+
+  try {
+    bytes = Utilities.base64Decode(base64);
+  } catch (error) {
+    throw new Error("File foto tidak dapat dibaca.");
+  }
+
+  if (!bytes || bytes.length === 0) {
+    throw new Error(
+      "File foto kosong atau tidak valid."
+    );
+  }
+
+  if (bytes.length > MAX_UKURAN_BUKTI) {
+    throw new Error("Ukuran foto maksimal 5 MB.");
+  }
+
+  const ekstensi = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  }[mimeType];
+
+  const namaFile =
+    "BUKTI-" +
+    String(idReferensi || "PEMBAYARAN") +
+    "-" +
+    Utilities.formatDate(
+      new Date(),
+      Session.getScriptTimeZone(),
+      "yyyyMMdd-HHmmss"
+    ) +
+    "." + ekstensi;
+
+  const blob = Utilities.newBlob(
+    bytes,
+    mimeType,
+    namaFile
+  );
+
+  const folder = getFolderBuktiPembayaran();
+  const file = folder.createFile(blob);
+
+  return {
+    url: file.getUrl(),
+    file_id: file.getId(),
+    nama_file: file.getName()
+  };
 }
 
-function clearProofFile() {
-  selectedProofFile=null;
-  paymentProofInput.value="";
-  document.getElementById("uploadPreview").style.display="none";
-  document.getElementById("previewImage").src="";
-  document.getElementById("fileInfo").textContent="";
-
-  if(previewObjectUrl){
-    URL.revokeObjectURL(previewObjectUrl);
-    previewObjectUrl=null;
+function prosesBuktiPembayaran(data, idReferensi) {
+  if (data.bukti_file) {
+    return simpanBuktiKeDrive(
+      data.bukti_file,
+      idReferensi
+    ).url;
   }
-  validateForm();
+
+  const bukti = String(
+    data.bukti_pembayaran || ""
+  ).trim();
+
+  if (bukti && /^https?:\/\/\S+$/i.test(bukti)) {
+    return bukti;
+  }
+
+  throw new Error(
+    "Bukti pembayaran wajib diunggah."
+  );
 }
 
-paymentProofInput.addEventListener("change",function(){
-  clearStatus();
-  const file=this.files&&this.files[0];
+/*******************************************************
+ * API GET — DATA PUBLIK
+ *******************************************************/
 
-  if(!file){
-    selectedProofFile=null;
-    validateForm();
-    return;
-  }
+function doGet(e) {
+  try {
+    const action = e && e.parameter
+      ? e.parameter.action
+      : "";
 
-  const error=validateProofFile(file);
-  if(error){
-    clearProofFile();
-    showStatus(error,"error");
-    return;
-  }
+    if (action === "trips") {
+      return jsonResponse({
+        success: true,
+        data: getAvailableTrips()
+      });
+    }
 
-  selectedProofFile=file;
-  if(previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-  previewObjectUrl=URL.createObjectURL(file);
+    if (action === "destinations") {
+      return jsonResponse({
+        success: true,
+        data: getAvailableDestinations()
+      });
+    }
 
-  document.getElementById("previewImage").src=previewObjectUrl;
-  document.getElementById("fileInfo").textContent=
-    file.name+" • "+formatFileSize(file.size);
-  document.getElementById("uploadPreview").style.display="block";
-  validateForm();
-});
+    if (action === "mepo") {
+      return jsonResponse({
+        success: true,
+        data: getAvailableMepo()
+      });
+    }
 
-document.getElementById("removeFileButton").addEventListener("click",()=>{
-  clearProofFile();
-});
+    if (action === "payment_methods") {
+      return jsonResponse({
+        success: true,
+        data: getAvailablePaymentMethods()
+      });
+    }
 
-function fileToBase64(file) {
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-
-    reader.onload=()=>{
-      const result=String(reader.result||"");
-      const commaIndex=result.indexOf(",");
-      if(commaIndex<0){
-        reject(new Error("Foto tidak dapat diproses."));
-        return;
-      }
-      resolve(result.substring(commaIndex+1));
-    };
-
-    reader.onerror=()=>reject(new Error("Gagal membaca file foto."));
-    reader.readAsDataURL(file);
-  });
-}
-
-function validateForm() {
-  if(submitting){
-    submitButton.disabled=true;
-    return;
-  }
-
-  const trip=getSelectedTrip();
-  const mepo=getSelectedMepo();
-  const method=getSelectedPaymentMethod();
-  const calculation=calculateTotal();
-  const count=Number(quantityInput.value);
-  const min=trip?Number(trip.minimum)||1:1;
-  const max=trip?Math.min(
-    Number(trip.sisa_kuota)||0,
-    Number(trip.maksimum)||Number(trip.sisa_kuota)||0
-  ):0;
-
-  const payment=Number(paymentAmountInput.value);
-  const paymentType=paymentTypeSelect.value;
-  const minimumDP=getMinimumDP(calculation.total);
-
-  const validDP=paymentType!=="DP"||
-    (payment>=minimumDP&&payment<calculation.total);
-
-  const validFullPayment=paymentType!=="FULL PAYMENT"||
-    payment===calculation.total;
-
-  const validPaymentAmount=Number.isFinite(payment)&&
-    payment>0&&
-    payment<=calculation.total&&
-    validDP&&
-    validFullPayment&&
-    (paymentType!=="PELUNASAN"||payment===calculation.total);
-
-  const participantNames=Array.from(document.querySelectorAll(".participant-name"));
-  const firstParticipantPhone=document.querySelector(".participant-phone");
-  const proofError=validateProofFile(selectedProofFile);
-
-  const valid=!loadingData&&!!trip&&!!mepo&&!!method&&
-    Number.isInteger(count)&&count>=min&&count<=max&&calculation.total>0&&
-    participantNames.length===count&&
-    participantNames.every(input=>input.value.trim()!=="")&&
-    !!firstParticipantPhone&&
-    firstParticipantPhone.value.trim()!==""&&
-    !!paymentType&&validPaymentAmount&&
-    !proofError;
-
-  submitButton.disabled=!valid;
-}
-
-destinationSelect.addEventListener("change",updateTrips);
-
-tripSelect.addEventListener("change",()=>{
-  quantityInput.value=1;
-  updateQuantityLimit();
-  updateParticipants();
-  updateSummary();
-  validateForm();
-});
-
-mepoSelect.addEventListener("change",()=>{
-  updateSummary();
-  validateForm();
-});
-
-/* PERBAIKAN INPUT JUMLAH PESERTA */
-quantityInput.addEventListener("input",()=>{
-  // Biarkan kosong sementara saat angka sedang dihapus atau diganti.
-  if(quantityInput.value===""){
-    participantContainer.innerHTML="";
-    updateSummary();
-    validateForm();
-    return;
-  }
-
-  const trip=getSelectedTrip();
-
-  const max=trip?Math.min(
-    Number(trip.sisa_kuota)||0,
-    Number(trip.maksimum)||Number(trip.sisa_kuota)||0
-  ):1;
-
-  let value=Number(quantityInput.value);
-
-  if(!Number.isFinite(value)){
-    validateForm();
-    return;
-  }
-
-  // Batasi hanya jika melebihi kuota maksimum.
-  if(value>max&&max>0){
-    value=max;
-    quantityInput.value=value;
-  }
-
-  updateParticipants();
-  updateSummary();
-  validateForm();
-});
-
-// Validasi akhir ketika pengguna selesai mengedit jumlah peserta.
-quantityInput.addEventListener("change",()=>{
-  const trip=getSelectedTrip();
-
-  const min=trip?Number(trip.minimum)||1:1;
-  const max=trip?Math.min(
-    Number(trip.sisa_kuota)||0,
-    Number(trip.maksimum)||Number(trip.sisa_kuota)||0
-  ):1;
-
-  let value=Number(quantityInput.value);
-
-  if(!Number.isFinite(value)||value<min){
-    value=min;
-  }
-
-  if(max>0&&value>max){
-    value=max;
-  }
-
-  quantityInput.value=value;
-  updateParticipants();
-  updateSummary();
-  validateForm();
-});
-
-paymentTypeSelect.addEventListener("change",()=>{
-  paymentAmountInput.setCustomValidity("");
-  updateSummary();
-  validateForm();
-});
-
-paymentAmountInput.addEventListener("input",()=>{
-  paymentAmountInput.setCustomValidity("");
-  updateSummary();
-  validateForm();
-});
-
-paymentMethodSelect.addEventListener("change",()=>{
-  renderPaymentMethodDetail();
-  validateForm();
-});
-
-participantContainer.addEventListener("input",validateForm);
-participantContainer.addEventListener("change",validateForm);
-
-/* SUBMIT CHECKOUT */
-document.getElementById("bookingForm").addEventListener("submit",async function(event){
-  event.preventDefault();
-  clearStatus();
-  if(submitting) return;
-
-  const trip=getSelectedTrip();
-  const mepo=getSelectedMepo();
-  const method=getSelectedPaymentMethod();
-  const calculation=calculateTotal();
-
-  if(!trip||!mepo){
-    showStatus("Silakan pilih jadwal dan MEPO terlebih dahulu.","error");
-    return;
-  }
-
-  if(!method){
-    showStatus("Silakan pilih metode pembayaran yang masih aktif.","error");
-    return;
-  }
-
-  const peserta=Array.from(document.querySelectorAll(".participant")).map(card=>({
-    nama:card.querySelector(".participant-name").value.trim(),
-    jenis_kelamin:card.querySelector(".participant-gender").value,
-    usia:card.querySelector(".participant-age").value,
-    no_wa:card.querySelector(".participant-phone").value.trim()
-  }));
-
-  if(peserta.some(item=>!item.nama)){
-    showStatus("Nama seluruh peserta wajib diisi.","error");
-    return;
-  }
-
-  if(!peserta.length||!peserta[0].no_wa){
-    showStatus("Nomor WhatsApp Peserta 1 wajib diisi sebagai kontak utama booking.","error");
-    document.querySelector(".participant-phone")?.focus();
-    return;
-  }
-
-  const jumlahPembayaran=Number(paymentAmountInput.value);
-  const jenisPembayaran=paymentTypeSelect.value;
-  const minimumDP=getMinimumDP(calculation.total);
-
-  if(!jumlahPembayaran||jumlahPembayaran<=0||jumlahPembayaran>calculation.total){
-    showStatus("Nominal pembayaran tidak valid. Periksa kembali jumlah pembayaran.","error");
-    return;
-  }
-
-  if(jenisPembayaran==="DP"&&jumlahPembayaran<minimumDP){
-    showStatus("DP minimal 50% dari total tagihan. Minimal pembayaran adalah "+formatRupiah(minimumDP)+".","error");
-    paymentAmountInput.focus();
-    return;
-  }
-
-  if(jenisPembayaran==="DP"&&jumlahPembayaran>=calculation.total){
-    showStatus("Jika membayar penuh, pilih Full Payment.","error");
-    paymentTypeSelect.focus();
-    return;
-  }
-
-  if((jenisPembayaran==="PELUNASAN"||jenisPembayaran==="FULL PAYMENT")&&jumlahPembayaran!==calculation.total){
-    showStatus("Nominal "+jenisPembayaran+" harus sama dengan 100% total tagihan.","error");
-    return;
-  }
-
-  const proofError=validateProofFile(selectedProofFile);
-  if(proofError){
-    showStatus(proofError,"error");
-    paymentProofInput.focus();
-    return;
-  }
-
-  submitting=true;
-  submitButton.disabled=true;
-  submitButton.textContent="Menyiapkan Foto & Mengirim Booking...";
-
-  try{
-    const base64=await fileToBase64(selectedProofFile);
-
-    const payload={
-      action:"checkout",
-      id_jadwal:trip.id_jadwal,
-      id_mepo:mepo.id_mepo,
-      nama_ketua:peserta[0].nama,
-      no_wa:peserta[0].no_wa,
-      email:"",
-      catatan:"",
-      peserta:peserta,
-      jenis_pembayaran:jenisPembayaran,
-      id_metode:method.id_metode,
-      metode_pembayaran:normalisasiMetode(method.metode),
-      jumlah_pembayaran:jumlahPembayaran,
-      bukti_file:{
-        base64:base64,
-        mimeType:selectedProofFile.type
-      }
-    };
-
-    submitButton.textContent="Mengunggah Foto & Memproses Booking...";
-
-    const response=await fetch(API_URL,{
-      method:"POST",
-      headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify(payload)
+    return jsonResponse({
+      success: true,
+      message: "NALIKA TRIP API 2027 AKTIF",
+      available_actions: [
+        "destinations",
+        "trips",
+        "mepo",
+        "payment_methods",
+        "checkout",
+        "pendaftaran",
+        "pembayaran",
+        "admin_login",
+        "admin_session",
+        "admin_dashboard",
+        "admin_reservations",
+        "admin_payments",
+        "admin_participants",
+        "admin_verify_payment",
+        "admin_logout"
+      ]
     });
 
-    const result=await response.json();
+  } catch (error) {
+    return jsonResponse({
+      success: false,
+      message: error.message
+    });
+  }
+}
 
-    if(!result.success){
-      throw new Error(result.message||"Booking dan pembayaran gagal disimpan.");
+/*******************************************************
+ * API POST — BOOKING + ADMIN
+ *******************************************************/
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(
+      e && e.postData && e.postData.contents
+        ? e.postData.contents
+        : "{}"
+    );
+
+    if (
+      String(data.action || "").startsWith("admin_")
+    ) {
+      return jsonResponse(
+        prosesAdminAPI(data)
+      );
     }
 
-    const reservationId=result.id_reservasi||"-";
-    const paymentId=result.id_pembayaran||"-";
+    if (data.action === "checkout") {
+      return jsonResponse(
+        simpanCheckout(data)
+      );
+    }
 
-    showStatus(
-      "Booking dan pembayaran berhasil dikirim! Referensi reservasi: "+
-      reservationId+". Referensi pembayaran: "+paymentId+
-      ". Nominal pembayaran: "+
-      formatRupiah(result.jumlah_pembayaran||jumlahPembayaran)+
-      ". Status: Menunggu Verifikasi. Simpan informasi ini untuk keperluan komunikasi dengan admin.",
-      "success"
-    );
+    if (data.action === "pendaftaran") {
+      return jsonResponse(
+        simpanPendaftaran(data)
+      );
+    }
 
-    this.reset();
-    clearProofFile();
+    if (data.action === "pembayaran") {
+      return jsonResponse(
+        simpanPembayaran(data)
+      );
+    }
 
-    destinationSelect.value="";
-    mepoSelect.value="";
-    paymentTypeSelect.value="DP";
-    paymentMethodSelect.value="";
-    paymentAmountInput.value="";
+    return jsonResponse({
+      success: false,
+      message: "Action tidak dikenali."
+    });
 
-    updateTrips();
-    renderPaymentMethodDetail();
-    updateSummary();
-
-    document.getElementById("kuotaInfo").textContent=
-      "Pilih jadwal untuk melihat kuota tersedia.";
-
-    window.scrollTo({top:0,behavior:"smooth"});
-
-  }catch(error){
-    showStatus(
-      "Pengiriman belum dapat dipastikan: "+error.message+
-      ". Jangan kirim ulang sebelum admin memeriksa database, untuk menghindari data booking ganda.",
-      "error"
-    );
-  }finally{
-    submitting=false;
-    submitButton.textContent="Kirim Booking & Pembayaran";
-    validateForm();
+  } catch (error) {
+    return jsonResponse({
+      success: false,
+      message: error.message ||
+        "Terjadi kesalahan pada server."
+    });
   }
-});
+}
 
-document.getElementById("year").textContent=new Date().getFullYear();
-initializeBooking();
-</script>
-</body>
-</html>
+/*******************************************************
+ * MASTER DESTINASI
+ *******************************************************/
+
+function getAvailableDestinations() {
+  const sheet = getDatabase().getSheetByName(
+    "01_MASTER_DESTINASI"
+  );
+
+  if (!sheet) {
+    throw new Error(
+      "Sheet destinasi tidak ditemukan."
+    );
+  }
+
+  const data = sheet.getDataRange().getDisplayValues();
+  const hasil = [];
+
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+
+    if (!row[0] || normalisasi(row[4]) !== "AKTIF") {
+      continue;
+    }
+
+    hasil.push({
+      id_destinasi: row[0],
+      nama_destinasi: row[1],
+      lokasi: row[2],
+      deskripsi: row[3],
+      status: row[4]
+    });
+  }
+
+  return hasil;
+}
+
+/*******************************************************
+ * MASTER MEPO
+ *******************************************************/
+
+function getAvailableMepo() {
+  const sheet = getDatabase().getSheetByName(
+    "03_MASTER_MEPO"
+  );
+
+  if (!sheet) {
+    throw new Error("Sheet MEPO tidak ditemukan.");
+  }
+
+  const data = sheet.getDataRange().getValues();
+  const hasil = [];
+
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+
+    if (!row[0] || normalisasi(row[5]) !== "AKTIF") {
+      continue;
+    }
+
+    hasil.push({
+      id_mepo: String(row[0]).trim(),
+      nama_mepo: String(row[1] || ""),
+      lokasi: String(row[2] || ""),
+      skema: String(row[3] || ""),
+      biaya: Number(row[4]) || 0,
+      status: String(row[5] || ""),
+      // Kolom G pada 03_MASTER_MEPO = ID_DESTINASI
+      id_destinasi: String(row[6] || "").trim()
+    });
+  }
+
+  return hasil;
+}
+
+/*******************************************************
+ * DATA JADWAL TERSEDIA
+ *******************************************************/
+
+function getAvailableTrips() {
+  const db = getDatabase();
+
+  const shJadwal = db.getSheetByName(
+    "04_JADWAL_TRIP"
+  );
+
+  const shDestinasi = db.getSheetByName(
+    "01_MASTER_DESTINASI"
+  );
+
+  const shHarga = db.getSheetByName(
+    "02_MASTER_HARGA"
+  );
+
+  if (!shJadwal || !shDestinasi || !shHarga) {
+    throw new Error(
+      "Sheet jadwal, destinasi, atau harga tidak ditemukan."
+    );
+  }
+
+  const jadwal = shJadwal
+    .getDataRange()
+    .getDisplayValues();
+
+  const destinasi = shDestinasi
+    .getDataRange()
+    .getDisplayValues();
+
+  const harga = shHarga
+    .getDataRange()
+    .getValues();
+
+  const hasil = [];
+
+  for (let i = 1; i < jadwal.length; i++) {
+    const row = jadwal[i];
+
+    if (normalisasi(row[7]) !== "DIBUKA") {
+      continue;
+    }
+
+    const idDestinasi = row[2];
+    const jenisTrip = normalisasi(row[3]);
+
+    const namaDestinasi = destinasi.find(
+      d => d[0] === idDestinasi
+    );
+
+    const dataHarga = harga.find(
+      (h, index) =>
+        index > 0 &&
+        String(h[1]) === String(idDestinasi) &&
+        normalisasi(h[2]) === jenisTrip &&
+        normalisasi(h[7]) === "AKTIF"
+    );
+
+    hasil.push({
+      id_jadwal: row[0],
+      tanggal: row[1],
+      id_destinasi: idDestinasi,
+      destinasi: namaDestinasi
+        ? namaDestinasi[1]
+        : "",
+      jenis_trip: row[3],
+      kuota: row[4],
+      peserta_terdaftar: row[5],
+      sisa_kuota: row[6],
+      status: row[7],
+
+      harga: dataHarga
+        ? Number(dataHarga[4]) || 0
+        : 0,
+
+      minimum: dataHarga
+        ? Number(dataHarga[5]) || 1
+        : 1,
+
+      maksimum: dataHarga
+        ? Number(dataHarga[6]) || 0
+        : 0
+    });
+  }
+
+  return hasil;
+}
+
+/*******************************************************
+ * PERHITUNGAN BIAYA MEPO
+ *******************************************************/
+
+function hitungBiayaMepo(dataMepo, jumlahPeserta) {
+  const skema = normalisasi(dataMepo[3]);
+  const biaya = Number(dataMepo[4]) || 0;
+
+  if (
+    skema === "/ORANG" ||
+    skema === "PER ORANG"
+  ) {
+    return biaya * jumlahPeserta;
+  }
+
+  if (
+    skema === "/ROMBONGAN" ||
+    skema === "PER ROMBONGAN"
+  ) {
+    return biaya;
+  }
+
+  throw new Error(
+    "Skema biaya MEPO tidak dikenali."
+  );
+}
+
+/*******************************************************
+ * VALIDASI DATA CHECKOUT
+ *******************************************************/
+
+function validasiCheckout(data) {
+  const db = getDatabase();
+
+  const shJadwal = db.getSheetByName(
+    "04_JADWAL_TRIP"
+  );
+
+  const shHarga = db.getSheetByName(
+    "02_MASTER_HARGA"
+  );
+
+  const shMepo = db.getSheetByName(
+    "03_MASTER_MEPO"
+  );
+
+  if (
+    !shJadwal ||
+    !shHarga ||
+    !shMepo
+  ) {
+    throw new Error(
+      "Sheet master untuk checkout tidak lengkap."
+    );
+  }
+
+  if (
+    !data.id_jadwal ||
+    !data.id_mepo ||
+    !data.nama_ketua ||
+    !data.no_wa ||
+    !Array.isArray(data.peserta) ||
+    data.peserta.length === 0
+  ) {
+    throw new Error(
+      "Data perjalanan atau peserta belum lengkap."
+    );
+  }
+
+  const namaKetua = String(
+    data.nama_ketua
+  ).trim();
+
+  if (!namaKetua) {
+    throw new Error(
+      "Nama Ketua Rombongan wajib diisi."
+    );
+  }
+
+  const jadwal = shJadwal
+    .getDataRange()
+    .getDisplayValues();
+
+  const harga = shHarga
+    .getDataRange()
+    .getValues();
+
+  const mepo = shMepo
+    .getDataRange()
+    .getValues();
+
+  const indexJadwal = jadwal.findIndex(
+    (r, i) =>
+      i > 0 &&
+      r[0] === String(data.id_jadwal)
+  );
+
+  if (indexJadwal < 1) {
+    throw new Error(
+      "Jadwal trip tidak ditemukan."
+    );
+  }
+
+  const rowJadwal = jadwal[indexJadwal];
+
+  if (normalisasi(rowJadwal[7]) !== "DIBUKA") {
+    throw new Error(
+      "Jadwal trip tidak sedang dibuka."
+    );
+  }
+
+  const jumlahPeserta = data.peserta.length;
+  const sisaKuota = Number(rowJadwal[6]);
+
+  if (
+    !Number.isFinite(sisaKuota) ||
+    jumlahPeserta > sisaKuota
+  ) {
+    throw new Error(
+      "Jumlah peserta melebihi sisa kuota."
+    );
+  }
+
+  const dataHarga = harga.find(
+    (r, i) =>
+      i > 0 &&
+      String(r[1]) === String(rowJadwal[2]) &&
+      normalisasi(r[2]) ===
+        normalisasi(rowJadwal[3]) &&
+      normalisasi(r[7]) === "AKTIF"
+  );
+
+  if (!dataHarga) {
+    throw new Error(
+      "Harga trip aktif tidak ditemukan."
+    );
+  }
+
+  const hargaDasar = Number(dataHarga[4]);
+  const minimum = Number(dataHarga[5]);
+  const maksimum = Number(dataHarga[6]);
+
+  if (
+    !Number.isFinite(hargaDasar) ||
+    hargaDasar <= 0
+  ) {
+    throw new Error(
+      "Harga trip tidak valid."
+    );
+  }
+
+  if (
+    jumlahPeserta < minimum ||
+    jumlahPeserta > maksimum
+  ) {
+    throw new Error(
+      "Jumlah peserta tidak sesuai ketentuan harga."
+    );
+  }
+
+  const idDestinasiTrip = normalisasi(rowJadwal[2]);
+
+  const dataMepo = mepo.find(
+    (r, i) =>
+      i > 0 &&
+      String(r[0]).trim() === String(data.id_mepo).trim() &&
+      normalisasi(r[5]) === "AKTIF"
+  );
+
+  if (!dataMepo) {
+    throw new Error(
+      "MEPO tidak ditemukan atau tidak aktif."
+    );
+  }
+
+  // Kolom G (index 6) wajib berisi ID_DESTINASI.
+  // MEPO hanya boleh digunakan pada jadwal dengan destinasi yang sama.
+  const idDestinasiMepo = normalisasi(dataMepo[6]);
+
+  if (!idDestinasiMepo) {
+    throw new Error(
+      "ID_DESTINASI MEPO belum diisi pada kolom G sheet 03_MASTER_MEPO."
+    );
+  }
+
+  if (idDestinasiMepo !== idDestinasiTrip) {
+    throw new Error(
+      "MEPO yang dipilih tidak sesuai dengan destinasi trip."
+    );
+  }
+
+  const pesertaValid = data.peserta.every(
+    p =>
+      p &&
+      String(p.nama || "").trim() !== ""
+  );
+
+  if (!pesertaValid) {
+    throw new Error(
+      "Nama seluruh peserta wajib diisi."
+    );
+  }
+
+  const pesertaFinal = data.peserta.map(p => ({
+    ...p,
+    nama: String(p.nama || "").trim()
+  }));
+
+  pesertaFinal[0].nama = namaKetua;
+
+  const biayaMepo = hitungBiayaMepo(
+    dataMepo,
+    jumlahPeserta
+  );
+
+  const totalTagihan =
+    (hargaDasar * jumlahPeserta) +
+    biayaMepo;
+
+  return {
+    id_jadwal: data.id_jadwal,
+    id_mepo: data.id_mepo,
+    nama_ketua: namaKetua,
+    no_wa: String(data.no_wa).trim(),
+    email: data.email || "",
+    catatan: data.catatan || "",
+    peserta: pesertaFinal,
+    jumlah_peserta: jumlahPeserta,
+    harga_dasar: hargaDasar,
+    biaya_mepo: biayaMepo,
+    total_tagihan: totalTagihan
+  };
+}
+
+/*******************************************************
+ * CHECKOUT TERPADU
+ * DP / CICILAN / FULL PAYMENT
+ *******************************************************/
+
+function simpanCheckout(data) {
+  const lock = LockService.getScriptLock();
+
+  lock.waitLock(30000);
+
+  let shReservasi;
+  let shPeserta;
+  let shPembayaran;
+
+  let barisReservasi = 0;
+  let barisPeserta = 0;
+  let barisPembayaran = 0;
+  let jumlahBarisPeserta = 0;
+
+  try {
+    const db = getDatabase();
+
+    shReservasi = db.getSheetByName("05_RESERVASI");
+    shPeserta = db.getSheetByName("06_PESERTA");
+    shPembayaran = db.getSheetByName("07_PEMBAYARAN");
+
+    if (
+      !shReservasi ||
+      !shPeserta ||
+      !shPembayaran
+    ) {
+      throw new Error(
+        "Sheet reservasi, peserta, atau pembayaran tidak ditemukan."
+      );
+    }
+
+    const valid = validasiCheckout(data);
+
+    const jenis = normalisasiJenisPembayaran(
+      data.jenis_pembayaran
+    );
+
+    const pilihanMetode =
+      validasiMetodePembayaran(data);
+
+    const metode = pilihanMetode.metode;
+
+    const jumlahBayar = Number(
+      data.jumlah_pembayaran
+    );
+
+    if (
+      !["DP", "CICILAN", "FULL PAYMENT"]
+        .includes(jenis)
+    ) {
+      throw new Error(
+        "Jenis pembayaran tidak valid."
+      );
+    }
+
+    if (
+      !Number.isFinite(jumlahBayar) ||
+      jumlahBayar <= 0
+    ) {
+      throw new Error(
+        "Nominal pembayaran tidak valid."
+      );
+    }
+
+    if (jumlahBayar > valid.total_tagihan) {
+      throw new Error(
+        "Pembayaran melebihi total tagihan."
+      );
+    }
+
+    if (jenis === "DP") {
+      const minimumDP = Math.ceil(
+        valid.total_tagihan * 0.5
+      );
+
+      if (jumlahBayar < minimumDP) {
+        throw new Error(
+          "DP minimal 50% dari total tagihan. Minimal pembayaran: Rp" +
+          minimumDP.toLocaleString("id-ID")
+        );
+      }
+
+      if (jumlahBayar >= valid.total_tagihan) {
+        throw new Error(
+          "Untuk pembayaran penuh, pilih FULL PAYMENT."
+        );
+      }
+    }
+
+    if (jenis === "FULL PAYMENT") {
+      if (jumlahBayar !== valid.total_tagihan) {
+        throw new Error(
+          "Nominal FULL PAYMENT harus sama dengan total tagihan."
+        );
+      }
+    }
+
+    if (
+      jenis === "CICILAN" &&
+      jumlahBayar >= valid.total_tagihan
+    ) {
+      throw new Error(
+        "Untuk pembayaran penuh, pilih FULL PAYMENT."
+      );
+    }
+
+    const idReservasi =
+      "RSV-" +
+      Utilities.getUuid()
+        .substring(0, 8)
+        .toUpperCase();
+
+    const idPembayaran =
+      "BYR-" +
+      Utilities.getUuid()
+        .substring(0, 8)
+        .toUpperCase();
+
+    const bukti = prosesBuktiPembayaran(
+      data,
+      idPembayaran
+    );
+
+    const totalTagihan = valid.total_tagihan;
+
+    barisReservasi = shReservasi.getLastRow() + 1;
+    barisPeserta = shPeserta.getLastRow() + 1;
+    barisPembayaran = shPembayaran.getLastRow() + 1;
+    jumlahBarisPeserta = valid.peserta.length;
+
+    shReservasi.getRange(
+      barisReservasi,
+      1,
+      1,
+      16
+    ).setValues([[
+      idReservasi,
+      new Date(),
+      valid.id_jadwal,
+      valid.nama_ketua,
+      valid.no_wa,
+      valid.email,
+      valid.jumlah_peserta,
+      valid.id_mepo,
+      valid.harga_dasar,
+      valid.biaya_mepo,
+      totalTagihan,
+      0,
+      totalTagihan,
+      "Menunggu Konfirmasi",
+      "Menunggu Verifikasi",
+      valid.catatan
+    ]]);
+
+    const barisDataPeserta =
+      valid.peserta.map(p => [
+        "PST-" +
+          Utilities.getUuid()
+            .substring(0, 8)
+            .toUpperCase(),
+
+        idReservasi,
+        String(p.nama).trim(),
+        p.jenis_kelamin || "",
+        p.no_wa || "",
+        p.usia || "",
+        "Terdaftar",
+        p.catatan || ""
+      ]);
+
+    shPeserta.getRange(
+      barisPeserta,
+      1,
+      barisDataPeserta.length,
+      8
+    ).setValues(barisDataPeserta);
+
+    shPembayaran.getRange(
+      barisPembayaran,
+      1,
+      1,
+      10
+    ).setValues([[
+      idPembayaran,
+      idReservasi,
+      new Date(),
+      jenis,
+      metode,
+      jumlahBayar,
+      bukti,
+      "Menunggu Verifikasi",
+      "",
+      data.catatan_pembayaran || ""
+    ]]);
+
+    SpreadsheetApp.flush();
+
+    return {
+      success: true,
+      id_reservasi: idReservasi,
+      id_pembayaran: idPembayaran,
+      id_metode: pilihanMetode.id_metode,
+      metode_pembayaran: metode,
+      jumlah_peserta: valid.jumlah_peserta,
+      harga_per_orang: valid.harga_dasar,
+      biaya_mepo: valid.biaya_mepo,
+      total_tagihan: totalTagihan,
+      pembayaran_awal: jumlahBayar,
+      jumlah_pembayaran: jumlahBayar,
+      sisa_tagihan: totalTagihan - jumlahBayar,
+      minimum_dp: Math.ceil(totalTagihan * 0.5),
+      jenis_pembayaran: jenis,
+      status: "Menunggu Verifikasi",
+      message: "Checkout berhasil disimpan."
+    };
+
+  } catch (error) {
+    try {
+      if (
+        shPembayaran &&
+        barisPembayaran &&
+        shPembayaran.getLastRow() >= barisPembayaran
+      ) {
+        shPembayaran.deleteRow(barisPembayaran);
+      }
+
+      if (
+        shPeserta &&
+        barisPeserta &&
+        jumlahBarisPeserta > 0 &&
+        shPeserta.getLastRow() >= barisPeserta
+      ) {
+        shPeserta.deleteRows(
+          barisPeserta,
+          Math.min(
+            jumlahBarisPeserta,
+            shPeserta.getLastRow() - barisPeserta + 1
+          )
+        );
+      }
+
+      if (
+        shReservasi &&
+        barisReservasi &&
+        shReservasi.getLastRow() >= barisReservasi
+      ) {
+        shReservasi.deleteRow(barisReservasi);
+      }
+
+    } catch (rollbackError) {
+      console.error(
+        "Rollback gagal: " + rollbackError.message
+      );
+    }
+
+    throw error;
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/*******************************************************
+ * PENDAFTARAN RESERVASI LAMA
+ *******************************************************/
+
+function simpanPendaftaran(data) {
+  const lock = LockService.getScriptLock();
+
+  lock.waitLock(30000);
+
+  try {
+    const valid = validasiCheckout({
+      ...data,
+      peserta: data.peserta
+    });
+
+    const db = getDatabase();
+
+    const shReservasi = db.getSheetByName("05_RESERVASI");
+    const shPeserta = db.getSheetByName("06_PESERTA");
+
+    if (!shReservasi || !shPeserta) {
+      throw new Error(
+        "Sheet reservasi atau peserta tidak ditemukan."
+      );
+    }
+
+    const idReservasi =
+      "RSV-" +
+      Utilities.getUuid()
+        .substring(0, 8)
+        .toUpperCase();
+
+    shReservasi.appendRow([
+      idReservasi,
+      new Date(),
+      valid.id_jadwal,
+      valid.nama_ketua,
+      valid.no_wa,
+      valid.email,
+      valid.jumlah_peserta,
+      valid.id_mepo,
+      valid.harga_dasar,
+      valid.biaya_mepo,
+      valid.total_tagihan,
+      0,
+      valid.total_tagihan,
+      "Menunggu Konfirmasi",
+      "Belum Bayar",
+      valid.catatan
+    ]);
+
+    const barisDataPeserta =
+      valid.peserta.map(p => [
+        "PST-" +
+          Utilities.getUuid()
+            .substring(0, 8)
+            .toUpperCase(),
+
+        idReservasi,
+        p.nama,
+        p.jenis_kelamin || "",
+        p.no_wa || "",
+        p.usia || "",
+        "Terdaftar",
+        p.catatan || ""
+      ]);
+
+    shPeserta.getRange(
+      shPeserta.getLastRow() + 1,
+      1,
+      barisDataPeserta.length,
+      8
+    ).setValues(barisDataPeserta);
+
+    return {
+      success: true,
+      id_reservasi: idReservasi,
+      jumlah_peserta: valid.jumlah_peserta,
+      harga_per_orang: valid.harga_dasar,
+      biaya_mepo: valid.biaya_mepo,
+      total_tagihan: valid.total_tagihan,
+      message: "Pendaftaran berhasil disimpan."
+    };
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/*******************************************************
+ * PEMBAYARAN TERPISAH
+ *******************************************************/
+
+function simpanPembayaran(data) {
+  const lock = LockService.getScriptLock();
+
+  lock.waitLock(30000);
+
+  try {
+    const db = getDatabase();
+
+    const shReservasi = db.getSheetByName("05_RESERVASI");
+    const shPembayaran = db.getSheetByName("07_PEMBAYARAN");
+
+    if (!shReservasi || !shPembayaran) {
+      throw new Error(
+        "Sheet reservasi atau pembayaran tidak ditemukan."
+      );
+    }
+
+    if (
+      !data.id_reservasi ||
+      !data.jenis_pembayaran ||
+      !data.metode_pembayaran ||
+      !data.jumlah_pembayaran
+    ) {
+      throw new Error(
+        "Data pembayaran belum lengkap."
+      );
+    }
+
+    const idReservasi = data.id_reservasi;
+    const jumlah = Number(data.jumlah_pembayaran);
+
+    const jenis = normalisasiJenisPembayaran(
+      data.jenis_pembayaran
+    );
+
+    const pilihanMetode =
+      validasiMetodePembayaran(data);
+
+    const metode = pilihanMetode.metode;
+
+    if (!Number.isFinite(jumlah) || jumlah <= 0) {
+      throw new Error(
+        "Nominal pembayaran tidak valid."
+      );
+    }
+
+    if (
+      !["DP", "CICILAN", "FULL PAYMENT"]
+        .includes(jenis)
+    ) {
+      throw new Error(
+        "Jenis pembayaran tidak valid."
+      );
+    }
+
+    const reservasi = shReservasi.getDataRange().getValues();
+
+    const indexReservasi = reservasi.findIndex(
+      (r, i) =>
+        i > 0 &&
+        r[0] === idReservasi
+    );
+
+    if (indexReservasi < 1) {
+      throw new Error(
+        "ID reservasi tidak ditemukan."
+      );
+    }
+
+    const totalTagihan = Number(
+      reservasi[indexReservasi][10]
+    );
+
+    const pembayaran = shPembayaran.getDataRange().getValues();
+
+    let totalTerverifikasi = 0;
+    let totalMenunggu = 0;
+
+    for (let i = 1; i < pembayaran.length; i++) {
+      if (pembayaran[i][1] !== idReservasi) {
+        continue;
+      }
+
+      const status = normalisasi(pembayaran[i][7]);
+
+      if (status === "TERVERIFIKASI") {
+        totalTerverifikasi += Number(pembayaran[i][5]) || 0;
+      }
+
+      if (status === "MENUNGGU VERIFIKASI") {
+        totalMenunggu += Number(pembayaran[i][5]) || 0;
+      }
+    }
+
+    const sisaTagihan =
+      totalTagihan -
+      totalTerverifikasi -
+      totalMenunggu;
+
+    if (sisaTagihan <= 0) {
+      throw new Error(
+        "Tidak ada sisa tagihan yang perlu dibayar."
+      );
+    }
+
+    if (jumlah > sisaTagihan) {
+      throw new Error(
+        "Nominal melebihi sisa tagihan."
+      );
+    }
+
+    if (
+      jenis === "FULL PAYMENT" &&
+      jumlah !== sisaTagihan
+    ) {
+      throw new Error(
+        "Nominal FULL PAYMENT harus sama dengan sisa tagihan."
+      );
+    }
+
+    if (
+      jenis !== "FULL PAYMENT" &&
+      jumlah >= sisaTagihan
+    ) {
+      throw new Error(
+        "Untuk pembayaran seluruh sisa tagihan, pilih FULL PAYMENT."
+      );
+    }
+
+    const idPembayaran =
+      "BYR-" +
+      Utilities.getUuid()
+        .substring(0, 8)
+        .toUpperCase();
+
+    const bukti = prosesBuktiPembayaran(
+      data,
+      idPembayaran
+    );
+
+    shPembayaran.appendRow([
+      idPembayaran,
+      idReservasi,
+      new Date(),
+      jenis,
+      metode,
+      jumlah,
+      bukti,
+      "Menunggu Verifikasi",
+      "",
+      data.catatan || ""
+    ]);
+
+    return {
+      success: true,
+      id_pembayaran: idPembayaran,
+      id_reservasi: idReservasi,
+      id_metode: pilihanMetode.id_metode,
+      jenis_pembayaran: jenis,
+      jumlah_pembayaran: jumlah,
+      sisa_tagihan: sisaTagihan - jumlah,
+      status: "Menunggu Verifikasi",
+      message: "Pembayaran berhasil dikirim."
+    };
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/*******************************************************
+ * SINKRONISASI STATUS PEMBAYARAN RESERVASI
+ *******************************************************/
+
+function sinkronisasiStatusReservasi(idReservasi) {
+  const db = getDatabase();
+
+  const shReservasi = db.getSheetByName("05_RESERVASI");
+  const shPembayaran = db.getSheetByName("07_PEMBAYARAN");
+
+  const reservasi = shReservasi.getDataRange().getValues();
+
+  const indexReservasi = reservasi.findIndex(
+    (r, i) =>
+      i > 0 &&
+      r[0] === idReservasi
+  );
+
+  if (indexReservasi < 1) {
+    throw new Error(
+      "Reservasi terkait tidak ditemukan."
+    );
+  }
+
+  const totalTagihan = Number(
+    reservasi[indexReservasi][10]
+  );
+
+  const pembayaran = shPembayaran.getDataRange().getValues();
+
+  let totalDibayar = 0;
+  let adaMenunggu = false;
+
+  for (let i = 1; i < pembayaran.length; i++) {
+    if (pembayaran[i][1] !== idReservasi) {
+      continue;
+    }
+
+    const status = normalisasi(pembayaran[i][7]);
+
+    if (status === "TERVERIFIKASI") {
+      totalDibayar += Number(pembayaran[i][5]) || 0;
+    }
+
+    if (status === "MENUNGGU VERIFIKASI") {
+      adaMenunggu = true;
+    }
+  }
+
+  const sisa = Math.max(0, totalTagihan - totalDibayar);
+
+  let statusPembayaran = "Belum Bayar";
+
+  if (sisa <= 0) {
+    statusPembayaran = "Lunas";
+  } else if (adaMenunggu) {
+    statusPembayaran = "Menunggu Verifikasi";
+  } else if (totalDibayar > 0) {
+    statusPembayaran = "DP Terverifikasi";
+  }
+
+  const nomorBaris = indexReservasi + 1;
+
+  shReservasi.getRange(nomorBaris, 12).setValue(totalDibayar);
+  shReservasi.getRange(nomorBaris, 13).setValue(sisa);
+  shReservasi.getRange(nomorBaris, 15).setValue(statusPembayaran);
+
+  return {
+    total_dibayar: totalDibayar,
+    sisa_tagihan: sisa,
+    status_pembayaran: statusPembayaran
+  };
+}
+
+/*******************************************************
+ * VERIFIKASI PEMBAYARAN ADMIN
+ *******************************************************/
+
+function verifikasiPembayaran(
+  idPembayaran,
+  keputusan,
+  diverifikasiOleh,
+  catatan
+) {
+  const lock = LockService.getScriptLock();
+
+  lock.waitLock(30000);
+
+  try {
+    const db = getDatabase();
+
+    const shPembayaran = db.getSheetByName("07_PEMBAYARAN");
+
+    if (!shPembayaran) {
+      throw new Error(
+        "Sheet pembayaran tidak ditemukan."
+      );
+    }
+
+    const pembayaran = shPembayaran.getDataRange().getValues();
+
+    if (
+      !idPembayaran ||
+      !keputusan ||
+      !diverifikasiOleh
+    ) {
+      throw new Error(
+        "ID pembayaran, keputusan, dan nama admin wajib diisi."
+      );
+    }
+
+    const statusBaru = normalisasi(keputusan);
+
+    if (
+      !["TERVERIFIKASI", "DITOLAK"]
+        .includes(statusBaru)
+    ) {
+      throw new Error(
+        "Keputusan harus Terverifikasi atau Ditolak."
+      );
+    }
+
+    const indexPembayaran = pembayaran.findIndex(
+      (r, i) =>
+        i > 0 &&
+        r[0] === idPembayaran
+    );
+
+    if (indexPembayaran < 1) {
+      throw new Error(
+        "ID pembayaran tidak ditemukan."
+      );
+    }
+
+    const row = pembayaran[indexPembayaran];
+
+    if (
+      normalisasi(row[7]) !==
+      "MENUNGGU VERIFIKASI"
+    ) {
+      throw new Error(
+        "Pembayaran ini sudah diproses."
+      );
+    }
+
+    const idReservasi = row[1];
+    const jumlahPembayaran = Number(row[5]);
+
+    if (statusBaru === "TERVERIFIKASI") {
+      const shReservasi = db.getSheetByName("05_RESERVASI");
+
+      const reservasi = shReservasi.getDataRange().getValues();
+
+      const indexReservasi = reservasi.findIndex(
+        (r, i) =>
+          i > 0 &&
+          r[0] === idReservasi
+      );
+
+      if (indexReservasi < 1) {
+        throw new Error(
+          "Reservasi terkait tidak ditemukan."
+        );
+      }
+
+      const totalTagihan = Number(
+        reservasi[indexReservasi][10]
+      );
+
+      let pembayaranLain = 0;
+
+      for (let i = 1; i < pembayaran.length; i++) {
+        if (
+          i !== indexPembayaran &&
+          pembayaran[i][1] === idReservasi &&
+          normalisasi(pembayaran[i][7]) === "TERVERIFIKASI"
+        ) {
+          pembayaranLain += Number(pembayaran[i][5]) || 0;
+        }
+      }
+
+      if (
+        pembayaranLain + jumlahPembayaran >
+        totalTagihan
+      ) {
+        throw new Error(
+          "Pembayaran melebihi total tagihan."
+        );
+      }
+    }
+
+    const nomorBaris = indexPembayaran + 1;
+
+    shPembayaran.getRange(nomorBaris, 8).setValue(
+      statusBaru === "TERVERIFIKASI"
+        ? "Terverifikasi"
+        : "Ditolak"
+    );
+
+    shPembayaran.getRange(nomorBaris, 9).setValue(diverifikasiOleh);
+
+    if (catatan) {
+      shPembayaran.getRange(nomorBaris, 10).setValue(catatan);
+    }
+
+    SpreadsheetApp.flush();
+
+    const hasil = sinkronisasiStatusReservasi(idReservasi);
+
+    return {
+      success: true,
+      id_pembayaran: idPembayaran,
+      id_reservasi: idReservasi,
+
+      status:
+        statusBaru === "TERVERIFIKASI"
+          ? "Terverifikasi"
+          : "Ditolak",
+
+      total_dibayar: hasil.total_dibayar,
+      sisa_tagihan: hasil.sisa_tagihan,
+      status_pembayaran: hasil.status_pembayaran,
+
+      message: "Verifikasi pembayaran berhasil."
+    };
+
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/*******************************************************
+ * ADMIN — SETUP AKUN
+ *
+ * USERNAME: nalikatrip
+ * PASSWORD: nalika12345
+ *
+ * JALANKAN FUNGSI INI SATU KALI SAJA
+ *******************************************************/
+
+function setupAdminCredentials() {
+  const username = "nalikatrip";
+  const password = "nalika12345";
+
+  if (!username.trim() || !password.trim()) {
+    throw new Error(
+      "Isi username dan password admin terlebih dahulu."
+    );
+  }
+
+  if (password.length < 11) {
+    throw new Error(
+      "Password admin minimal 11 karakter."
+    );
+  }
+
+  const salt =
+    Utilities.getUuid() +
+    Utilities.getUuid();
+
+  const hash = hashAdminPassword(password, salt);
+
+  PropertiesService
+    .getScriptProperties()
+    .setProperties({
+      ADMIN_USERNAME: username.trim(),
+      ADMIN_PASSWORD_SALT: salt,
+      ADMIN_PASSWORD_HASH: hash
+    });
+
+  Logger.log("Akun admin berhasil diperbarui.");
+}
+
+/*******************************************************
+ * ADMIN — HASH PASSWORD
+ *******************************************************/
+
+function hashAdminPassword(password, salt) {
+  const digest = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    String(salt) + String(password),
+    Utilities.Charset.UTF_8
+  );
+
+  return Utilities.base64Encode(digest);
+}
+
+function cocokHashAdmin(a, b) {
+  a = String(a || "");
+  b = String(b || "");
+
+  if (a.length !== b.length) {
+    return false;
+  }
+
+  let hasil = 0;
+
+  for (let i = 0; i < a.length; i++) {
+    hasil |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+
+  return hasil === 0;
+}
+
+/*******************************************************
+ * ADMIN — LOGIN
+ * SESSION DISIMPAN DI SCRIPT PROPERTIES
+ *******************************************************/
+
+function adminLogin(data) {
+  const username = String(data.username || "").trim();
+  const password = String(data.password || "");
+
+  if (!username || !password) {
+    throw new Error(
+      "Username dan password wajib diisi."
+    );
+  }
+
+  // Rate limit login tetap menggunakan Cache
+  const cache = CacheService.getScriptCache();
+
+  const keyGagal =
+    "ADMIN_FAIL_" +
+    Utilities.base64EncodeWebSafe(
+      username.toLowerCase()
+    );
+
+  const jumlahGagal = Number(
+    cache.get(keyGagal) || 0
+  );
+
+  if (jumlahGagal >= ADMIN_LOGIN_LIMIT) {
+    throw new Error(
+      "Terlalu banyak percobaan login. Coba lagi 10 menit kemudian."
+    );
+  }
+
+  const properties =
+    PropertiesService.getScriptProperties();
+
+  const usernameBenar =
+    properties.getProperty("ADMIN_USERNAME");
+
+  const salt =
+    properties.getProperty("ADMIN_PASSWORD_SALT");
+
+  const hashBenar =
+    properties.getProperty("ADMIN_PASSWORD_HASH");
+
+  if (!usernameBenar || !salt || !hashBenar) {
+    throw new Error(
+      "Akun admin belum disiapkan. Jalankan setupAdminCredentials terlebih dahulu."
+    );
+  }
+
+  const hashMasuk = hashAdminPassword(password, salt);
+
+  const valid =
+    username === usernameBenar &&
+    cocokHashAdmin(hashMasuk, hashBenar);
+
+  if (!valid) {
+    cache.put(
+      keyGagal,
+      String(jumlahGagal + 1),
+      ADMIN_LOGIN_WINDOW
+    );
+
+    throw new Error(
+      "Username atau password salah."
+    );
+  }
+
+  cache.remove(keyGagal);
+
+  // Token sesi unik
+  const token =
+    Utilities.getUuid() +
+    Utilities.getUuid();
+
+  const waktuSekarang = Date.now();
+
+  const sesi = {
+    username: usernameBenar,
+    dibuat: waktuSekarang,
+    expiresAt:
+      waktuSekarang +
+      ADMIN_SESSION_SECONDS * 1000
+  };
+
+  // SIMPAN SESI PERSISTEN
+  properties.setProperty(
+    ADMIN_SESSION_PREFIX + token,
+    JSON.stringify(sesi)
+  );
+
+  return {
+    success: true,
+    token: token,
+    username: usernameBenar,
+    expires_in: ADMIN_SESSION_SECONDS,
+    expires_at: sesi.expiresAt,
+    message: "Login berhasil."
+  };
+}
+
+/*******************************************************
+ * ADMIN — VALIDASI SESSION
+ *******************************************************/
+
+function validasiAdmin(token) {
+  token = String(token || "").trim();
+
+  if (!token || token.length < 30) {
+    throw new Error(
+      "Sesi admin tidak valid. Silakan login kembali."
+    );
+  }
+
+  const properties =
+    PropertiesService.getScriptProperties();
+
+  const sessionKey =
+    ADMIN_SESSION_PREFIX + token;
+
+  const raw = properties.getProperty(sessionKey);
+
+  if (!raw) {
+    throw new Error(
+      "Sesi admin sudah berakhir. Silakan login kembali."
+    );
+  }
+
+  let sesi;
+
+  try {
+    sesi = JSON.parse(raw);
+  } catch (error) {
+    properties.deleteProperty(sessionKey);
+
+    throw new Error(
+      "Sesi admin tidak valid. Silakan login kembali."
+    );
+  }
+
+  if (!sesi.username || !sesi.expiresAt) {
+    properties.deleteProperty(sessionKey);
+
+    throw new Error(
+      "Sesi admin tidak valid. Silakan login kembali."
+    );
+  }
+
+  if (Date.now() >= Number(sesi.expiresAt)) {
+    properties.deleteProperty(sessionKey);
+
+    throw new Error(
+      "Sesi admin sudah berakhir. Silakan login kembali."
+    );
+  }
+
+  return sesi;
+}
+
+/*******************************************************
+ * ADMIN — LOGOUT
+ *******************************************************/
+
+function adminLogout(data) {
+  const token = String(data.token || "").trim();
+
+  if (token) {
+    PropertiesService
+      .getScriptProperties()
+      .deleteProperty(
+        ADMIN_SESSION_PREFIX + token
+      );
+  }
+
+  return {
+    success: true,
+    message: "Logout berhasil."
+  };
+}
+
+/*******************************************************
+ * ADMIN — DASHBOARD OVERVIEW
+ * FIELD DASHBOARD + ALIAS FRONTEND
+ *******************************************************/
+
+function adminGetDashboard() {
+  const db = getDatabase();
+
+  const shReservasi = db.getSheetByName("05_RESERVASI");
+  const shPeserta = db.getSheetByName("06_PESERTA");
+  const shPembayaran = db.getSheetByName("07_PEMBAYARAN");
+
+  if (!shReservasi || !shPeserta || !shPembayaran) {
+    throw new Error("Sheet dashboard tidak lengkap.");
+  }
+
+  const reservasi = shReservasi.getDataRange().getValues();
+  const peserta = shPeserta.getDataRange().getValues();
+  const pembayaran = shPembayaran.getDataRange().getValues();
+
+  let totalTagihan = 0;
+  let totalDibayar = 0;
+  let totalMenunggu = 0;
+  let jumlahMenunggu = 0;
+  let jumlahLunas = 0;
+  let jumlahReservasi = 0;
+  let jumlahReservasiMenunggu = 0;
+
+  // DATA RESERVASI
+  for (let i = 1; i < reservasi.length; i++) {
+    const row = reservasi[i];
+
+    if (!row[0]) continue;
+
+    jumlahReservasi++;
+    totalTagihan += Number(row[10]) || 0;
+
+    if (normalisasi(row[14]) === "LUNAS") {
+      jumlahLunas++;
+    }
+
+    if (normalisasi(row[13]) === "MENUNGGU KONFIRMASI") {
+      jumlahReservasiMenunggu++;
+    }
+  }
+
+  // DATA PEMBAYARAN
+  for (let i = 1; i < pembayaran.length; i++) {
+    const row = pembayaran[i];
+
+    if (!row[0]) continue;
+
+    const status = normalisasi(row[7]);
+    const nominal = Number(row[5]) || 0;
+
+    if (status === "TERVERIFIKASI") {
+      totalDibayar += nominal;
+    }
+
+    if (status === "MENUNGGU VERIFIKASI") {
+      totalMenunggu += nominal;
+      jumlahMenunggu++;
+    }
+  }
+
+  const totalPeserta = Math.max(0, peserta.length - 1);
+  const sisaTagihan = Math.max(0, totalTagihan - totalDibayar);
+
+  return {
+    total_reservasi: jumlahReservasi,
+    total_peserta: totalPeserta,
+    total_tagihan: totalTagihan,
+    total_dibayar: totalDibayar,
+    total_menunggu: totalMenunggu,
+    jumlah_menunggu_verifikasi: jumlahMenunggu,
+    jumlah_lunas: jumlahLunas,
+    sisa_tagihan: sisaTagihan,
+
+    // ALIAS FRONTEND
+    total_booking: jumlahReservasi,
+    total_participants: totalPeserta,
+    pembayaran_menunggu: jumlahMenunggu,
+    total_menunggu_verifikasi: jumlahMenunggu,
+    pending_payments: jumlahMenunggu,
+    total_paid: totalDibayar,
+    paid: totalDibayar,
+    nilai_menunggu: totalMenunggu,
+    pending_amount: totalMenunggu,
+    reservasi_menunggu: jumlahReservasiMenunggu,
+    total_reservasi_menunggu: jumlahReservasiMenunggu,
+    remaining: sisaTagihan
+  };
+}
+
+/*******************************************************
+ * ADMIN — DAFTAR RESERVASI
+ *******************************************************/
+
+function adminGetReservations() {
+  const db = getDatabase();
+
+  const shReservasi = db.getSheetByName("05_RESERVASI");
+  const shPeserta = db.getSheetByName("06_PESERTA");
+
+  const reservasi = shReservasi.getDataRange().getValues();
+  const peserta = shPeserta.getDataRange().getValues();
+
+  const jumlahPeserta = {};
+
+  for (let i = 1; i < peserta.length; i++) {
+    const id = String(peserta[i][1] || "");
+
+    if (!id) continue;
+
+    jumlahPeserta[id] = (jumlahPeserta[id] || 0) + 1;
+  }
+
+  const hasil = [];
+
+  for (let i = reservasi.length - 1; i >= 1; i--) {
+    const row = reservasi[i];
+
+    if (!row[0]) continue;
+
+    hasil.push({
+      id_reservasi: String(row[0]),
+      tanggal: formatTanggalAdmin(row[1]),
+      id_jadwal: String(row[2] || ""),
+      nama_ketua: String(row[3] || ""),
+      no_wa: String(row[4] || ""),
+      email: String(row[5] || ""),
+
+      jumlah_peserta:
+        Number(row[6]) ||
+        jumlahPeserta[row[0]] ||
+        0,
+
+      id_mepo: String(row[7] || ""),
+      harga_dasar: Number(row[8]) || 0,
+      biaya_mepo: Number(row[9]) || 0,
+      total_tagihan: Number(row[10]) || 0,
+      total_dibayar: Number(row[11]) || 0,
+      sisa_tagihan: Number(row[12]) || 0,
+      status_reservasi: String(row[13] || ""),
+      status_pembayaran: String(row[14] || ""),
+      catatan: String(row[15] || "")
+    });
+
+    if (hasil.length >= 300) break;
+  }
+
+  return hasil;
+}
+
+/*******************************************************
+ * ADMIN — DAFTAR PEMBAYARAN
+ *******************************************************/
+
+function adminGetPayments() {
+  const db = getDatabase();
+
+  const shPembayaran = db.getSheetByName("07_PEMBAYARAN");
+  const shReservasi = db.getSheetByName("05_RESERVASI");
+
+  const pembayaran = shPembayaran.getDataRange().getValues();
+  const reservasi = shReservasi.getDataRange().getValues();
+
+  const dataReservasi = {};
+
+  for (let i = 1; i < reservasi.length; i++) {
+    const row = reservasi[i];
+
+    if (!row[0]) continue;
+
+    dataReservasi[String(row[0])] = {
+      nama_ketua: String(row[3] || ""),
+      no_wa: String(row[4] || ""),
+      total_tagihan: Number(row[10]) || 0
+    };
+  }
+
+  const hasil = [];
+
+  for (let i = pembayaran.length - 1; i >= 1; i--) {
+    const row = pembayaran[i];
+
+    if (!row[0]) continue;
+
+    const idReservasi = String(row[1] || "");
+    const info = dataReservasi[idReservasi] || {};
+
+    hasil.push({
+      id_pembayaran: String(row[0]),
+      id_reservasi: idReservasi,
+      tanggal: formatTanggalAdmin(row[2]),
+      jenis_pembayaran: String(row[3] || ""),
+      metode_pembayaran: String(row[4] || ""),
+      jumlah_pembayaran: Number(row[5]) || 0,
+      bukti_pembayaran: String(row[6] || ""),
+      status: String(row[7] || ""),
+      diverifikasi_oleh: String(row[8] || ""),
+      catatan: String(row[9] || ""),
+      nama_ketua: info.nama_ketua || "",
+      no_wa: info.no_wa || "",
+      total_tagihan: info.total_tagihan || 0
+    });
+
+    if (hasil.length >= 300) break;
+  }
+
+  return hasil;
+}
+
+/*******************************************************
+ * ADMIN — DETAIL PESERTA
+ *******************************************************/
+
+function adminGetParticipants(idReservasi) {
+  const sh = getDatabase().getSheetByName("06_PESERTA");
+
+  if (!sh) {
+    throw new Error("Sheet peserta tidak ditemukan.");
+  }
+
+  const data = sh.getDataRange().getValues();
+  const hasil = [];
+
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+
+    if (String(row[1]) !== String(idReservasi)) {
+      continue;
+    }
+
+    hasil.push({
+      id_peserta: String(row[0] || ""),
+      nama: String(row[2] || ""),
+      jenis_kelamin: String(row[3] || ""),
+      no_wa: String(row[4] || ""),
+      usia: String(row[5] || ""),
+      status: String(row[6] || ""),
+      catatan: String(row[7] || "")
+    });
+  }
+
+  return hasil;
+}
+
+/*******************************************************
+ * ADMIN — ROUTER API
+ *******************************************************/
+
+function prosesAdminAPI(data) {
+  const action = String(data.action || "");
+
+  // LOGIN
+  if (action === "admin_login") {
+    return adminLogin(data);
+  }
+
+  // LOGOUT
+  if (action === "admin_logout") {
+    return adminLogout(data);
+  }
+
+  // VALIDASI TOKEN UNTUK SEMUA AKSI ADMIN LAINNYA
+  const sesi = validasiAdmin(data.token);
+
+  if (action === "admin_session") {
+    return {
+      success: true,
+      username: sesi.username,
+      expires_at: sesi.expiresAt
+    };
+  }
+
+  // DASHBOARD
+  if (action === "admin_dashboard") {
+    return {
+      success: true,
+      data: adminGetDashboard()
+    };
+  }
+
+  // RESERVASI
+  if (action === "admin_reservations") {
+    return {
+      success: true,
+      data: adminGetReservations()
+    };
+  }
+
+  // PEMBAYARAN
+  if (action === "admin_payments") {
+    return {
+      success: true,
+      data: adminGetPayments()
+    };
+  }
+
+  // DETAIL PESERTA
+  if (action === "admin_participants") {
+    if (!data.id_reservasi) {
+      throw new Error("ID reservasi wajib diisi.");
+    }
+
+    return {
+      success: true,
+      data: adminGetParticipants(data.id_reservasi)
+    };
+  }
+
+  // VERIFIKASI PEMBAYARAN
+  if (action === "admin_verify_payment") {
+    if (!data.id_pembayaran || !data.keputusan) {
+      throw new Error("Data verifikasi belum lengkap.");
+    }
+
+    return verifikasiPembayaran(
+      data.id_pembayaran,
+      data.keputusan,
+      sesi.username,
+      data.catatan || ""
+    );
+  }
+
+  throw new Error("Action admin tidak dikenali.");
+}
+
+/*******************************************************
+ * PEMBERSIHAN SESSION KEDALUWARSA
+ * OPSIONAL: BISA DIJALANKAN MANUAL
+ *******************************************************/
+
+function bersihkanSessionAdminKedaluwarsa() {
+  const properties =
+    PropertiesService.getScriptProperties();
+
+  const semua = properties.getProperties();
+  const sekarang = Date.now();
+
+  let jumlahDihapus = 0;
+
+  Object.keys(semua).forEach(key => {
+    if (!key.startsWith(ADMIN_SESSION_PREFIX)) {
+      return;
+    }
+
+    try {
+      const sesi = JSON.parse(semua[key]);
+
+      if (
+        !sesi.expiresAt ||
+        sekarang >= Number(sesi.expiresAt)
+      ) {
+        properties.deleteProperty(key);
+        jumlahDihapus++;
+      }
+
+    } catch (error) {
+      properties.deleteProperty(key);
+      jumlahDihapus++;
+    }
+  });
+
+  Logger.log(
+    "Jumlah session kedaluwarsa dihapus: " +
+    jumlahDihapus
+  );
+
+  return jumlahDihapus;
+}
+
+/*******************************************************
+ * PENGUJIAN KONEKSI DAN DATABASE
+ *******************************************************/
+
+function testConnection() {
+  const db = getDatabase();
+
+  Logger.log({
+    success: true,
+    nama_database: db.getName(),
+    id_database: db.getId()
+  });
+}
+
+function testDatabaseStructure() {
+  const db = getDatabase();
+
+  const namaSheet = [
+    "01_MASTER_DESTINASI",
+    "02_MASTER_HARGA",
+    "03_MASTER_MEPO",
+    "04_JADWAL_TRIP",
+    "05_RESERVASI",
+    "06_PESERTA",
+    "07_PEMBAYARAN",
+    "08_DASHBOARD",
+    "09_METODE_PEMBAYARAN"
+  ];
+
+  const hasil = namaSheet.map(nama => ({
+    sheet: nama,
+    ditemukan: db.getSheetByName(nama) !== null
+  }));
+
+  Logger.log(JSON.stringify(hasil, null, 2));
+}
+
+function testAvailableTrips() {
+  Logger.log(JSON.stringify(getAvailableTrips(), null, 2));
+}
+
+function testAvailableDestinations() {
+  Logger.log(JSON.stringify(getAvailableDestinations(), null, 2));
+}
+
+function testAvailableMepo() {
+  Logger.log(JSON.stringify(getAvailableMepo(), null, 2));
+}
+
+function testAvailablePaymentMethods() {
+  Logger.log(JSON.stringify(getAvailablePaymentMethods(), null, 2));
+}
+
+function testFolderBuktiPembayaran() {
+  const folder = getFolderBuktiPembayaran();
+
+  Logger.log({
+    success: true,
+    nama_folder: folder.getName(),
+    folder_id: folder.getId(),
+    url: folder.getUrl()
+  });
+}
+
+/*******************************************************
+ * TEST SESSION ADMIN
+ *******************************************************/
+
+function testSessionAdmin() {
+  const properties =
+    PropertiesService.getScriptProperties();
+
+  const semua = properties.getProperties();
+
+  const daftar = Object.keys(semua)
+    .filter(key => key.startsWith(ADMIN_SESSION_PREFIX))
+    .map(key => {
+      try {
+        const sesi = JSON.parse(semua[key]);
+
+        return {
+          username: sesi.username,
+          dibuat: new Date(sesi.dibuat).toLocaleString(),
+          kedaluwarsa: new Date(sesi.expiresAt).toLocaleString(),
+          masih_aktif: Date.now() < Number(sesi.expiresAt)
+        };
+
+      } catch (error) {
+        return {
+          status: "Data session tidak valid"
+        };
+      }
+    });
+
+  Logger.log(
+    JSON.stringify(daftar, null, 2)
+  );
+
+  return daftar;
+}
