@@ -86,6 +86,10 @@ th{text-align:left;padding:14px 17px;background:#fafbf8;color:#849087;font-size:
 td{padding:15px 17px;border-top:1px solid #f0f1ed;font-size:11px;vertical-align:middle}
 td strong{color:var(--green);font-size:12px}
 .muted{color:var(--muted)}
+.email-cell{min-width:190px;overflow-wrap:anywhere}
+.email-status{display:inline-block;border-radius:30px;padding:6px 9px;font-size:9px;font-weight:800;background:#f0f2ef;color:#68756b;white-space:nowrap}
+.email-status.ready{background:#fff4df;color:#9b681f}
+.email-hint{margin:0 23px 18px;padding:12px 14px;background:#f8f7f1;border:1px solid #eee8d9;border-radius:10px;color:#7b715b;font-size:11px;line-height:1.6}
 .status{display:inline-block;border-radius:30px;padding:6px 9px;font-size:9px;font-weight:800;background:#f0f2ef;color:#68756b;white-space:nowrap}
 .status.pending{color:#9b681f;background:#fff4df}
 .status.success{color:#237348;background:#e8f5ec}
@@ -205,16 +209,17 @@ td strong{color:var(--green);font-size:12px}
 <section class="section" id="reservationsSection">
 <div class="content-card">
 <div class="card-heading">
-<div><h2>Data Reservasi</h2><p>Seluruh reservasi yang tercatat dalam sistem.</p></div>
+<div><h2>Data Reservasi</h2><p>Seluruh reservasi yang tercatat dalam sistem, termasuk email kontak pemesan.</p></div>
 <div class="toolbar">
-<input class="search-input" id="reservationSearch" placeholder="Cari nama / ID reservasi...">
+<input class="search-input" id="reservationSearch" placeholder="Cari nama / ID / email...">
 <button class="btn btn-light" onclick="loadReservations()">↻</button>
 </div>
 </div>
+<div class="email-hint">Informasi email ditampilkan jika sudah tersedia dari database. Pengiriman konfirmasi, invoice, dan notifikasi pembayaran akan diaktifkan setelah integrasi Apps Script selesai.</div>
 <div class="table-wrap">
 <table>
-<thead><tr><th>ID Reservasi</th><th>Tanggal</th><th>Nama Ketua</th><th>WhatsApp</th><th>Peserta</th><th>Total Tagihan</th><th>Terbayar</th><th>Sisa</th><th>Status</th></tr></thead>
-<tbody id="reservationTable"><tr><td colspan="9" class="loading">Memuat data...</td></tr></tbody>
+<thead><tr><th>ID Reservasi</th><th>Tanggal</th><th>Nama Ketua</th><th>WhatsApp</th><th>Email Pemesan</th><th>Notifikasi Email</th><th>Peserta</th><th>Total Tagihan</th><th>Terbayar</th><th>Sisa</th><th>Status</th></tr></thead>
+<tbody id="reservationTable"><tr><td colspan="11" class="loading">Memuat data...</td></tr></tbody>
 </table>
 </div>
 </div>
@@ -505,7 +510,7 @@ else renderRecentReservations(reservations.slice(0,10));
 }
 
 async function loadReservations() {
-$("reservationTable").innerHTML='<tr><td colspan="9" class="loading">Memuat data reservasi...</td></tr>';
+$("reservationTable").innerHTML='<tr><td colspan="11" class="loading">Memuat data reservasi...</td></tr>';
 
 try {
 const result = await api("admin_reservations");
@@ -516,7 +521,7 @@ if(!Array.isArray(reservations)) reservations=[];
 renderReservations();
 renderRecentReservations(reservations.slice(0,10));
 } catch(error) {
-$("reservationTable").innerHTML=`<tr><td colspan="9" class="empty-state">${escapeHTML(error.message)}</td></tr>`;
+$("reservationTable").innerHTML=`<tr><td colspan="11" class="empty-state">${escapeHTML(error.message)}</td></tr>`;
 throw error;
 }
 }
@@ -578,14 +583,15 @@ const filtered=reservations.filter(item=>{
 const text=[
 getValue(item,"id_reservasi","idReservasi"),
 getValue(item,"nama_ketua","namaKetua"),
-getValue(item,"no_wa","noWa")
+getValue(item,"no_wa","noWa"),
+getValue(item,"email","email_pemesan","emailPemesan","alamat_email")
 ].join(" ").toLowerCase();
 
 return text.includes(keyword);
 });
 
 if(!filtered.length) {
-$("reservationTable").innerHTML='<tr><td colspan="9" class="empty-state">Data reservasi tidak ditemukan.</td></tr>';
+$("reservationTable").innerHTML='<tr><td colspan="11" class="empty-state">Data reservasi tidak ditemukan.</td></tr>';
 return;
 }
 
@@ -594,6 +600,13 @@ const id=getValue(item,"id_reservasi","idReservasi");
 const date=getValue(item,"tanggal","tanggal_reservasi");
 const name=getValue(item,"nama_ketua","namaKetua");
 const phone=getValue(item,"no_wa","noWa");
+const email=String(getValue(item,"email","email_pemesan","emailPemesan","alamat_email") || "").trim();
+const emailDisplay=email
+?`<a href="mailto:${escapeHTML(email)}" class="email-cell">${escapeHTML(email)}</a>`
+:'<span class="muted">Belum tersedia</span>';
+const emailStatus=email
+?'<span class="email-status ready">Belum diaktifkan</span>'
+:'<span class="email-status">Belum tersedia</span>';
 const count=getValue(item,"jumlah_peserta","jumlahPeserta");
 const total=getValue(item,"total_tagihan","totalTagihan");
 const paid=getValue(item,"total_dibayar","totalDibayar");
@@ -606,6 +619,8 @@ return `
 <td>${escapeHTML(formatDate(date))}</td>
 <td>${escapeHTML(name)}</td>
 <td>${escapeHTML(phone)}</td>
+<td class="email-cell">${emailDisplay}</td>
+<td>${emailStatus}</td>
 <td>${escapeHTML(count)}</td>
 <td>${escapeHTML(rupiah(total))}</td>
 <td>${escapeHTML(rupiah(paid))}</td>
